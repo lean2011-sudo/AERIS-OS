@@ -81,6 +81,9 @@ The CMake project installs the executable under the platform's standard binary d
 
 ## Validation record
 
+- 2026-12-07: [Windows Qt build run 47876398086](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47876398086) passed on `windows-2022` with Qt 6.8.3 and MSVC 2022. CMake configuration and compilation succeeded, the desktop window stayed open for the startup smoke check, and Qt Quick interaction checks passed (12 passed, 0 failed).
+- The run covered launcher search and routing, dock navigation through every page, Home return navigation, Files navigation/search, Store filtering, local Browser filtering, safe Terminal responses, Settings category/theme and return navigation, quick settings and clock updates.
+- This is hosted CI evidence, not a local GUI session or visual inspection. The local Windows environment does not have a usable Qt/CMake toolchain, so the application was not built or launched locally.
 - 2026-12-07: [Windows Qt build run 47869866463](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47869866463) passed with Qt 6.8.3 and MSVC 2022 on `windows-2022`.
 - CMake configuration and compilation succeeded. The Qt Quick suite passed all six checks covering launcher search/Escape, Settings navigation and theme selection, Wi-Fi toggle, dock selection, and clock formatting/updates.
 - The workflow kept the desktop process running for its five-second startup check.
