@@ -58,5 +58,6 @@ if(BUILD_TESTING)
             -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/qml"
             -platform offscreen
             -v2
+            -o -,txt
     )
 endif()
