@@ -5,5 +5,5 @@ Comment=Preview the AERIS desktop shell
 Exec=aeris-shell
 TryExec=aeris-shell
 Terminal=false
-Categories=System;Utility;
+Categories=System;
 StartupNotify=true

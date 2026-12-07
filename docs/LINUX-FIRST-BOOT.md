@@ -43,6 +43,10 @@ The staged launcher entry is `build/stage/share/applications/aeris-shell.desktop
 
 The existing desktop CI workflow includes a Debian Trixie job that checks shell syntax, compiles, installs, runs the Qt Quick suite offscreen, runs the `aeris-shell-startup` CTest, and repeats the startup check on the staged executable. The CTest check verifies the app remains alive for five seconds using Qt's offscreen platform; it does not verify visible rendering in Plasma. A visual Wayland check requires the VM steps above.
 
+## CI validation record
+
+GitHub Actions run [47903050405](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47903050405) completed successfully on 7 December 2026 for commit `9a15a0e780f175dd609671f2fd97c7c39fa0f2eb` (the PR merge ref). On that revision, Debian Trixie configured and compiled the shell, `aeris-shell-quicktests` passed, the desktop entry was installed to a staging prefix, and the staged executable survived the five-second offscreen startup check. The Windows job also passed its configure/build, desktop startup smoke check, and 12 Qt Quick interaction tests. The Linux run predates the dedicated `aeris-shell-startup` CTest added in commit `a15db35888c64fe22eb76c2dc39b8eefff4ac05a`; that new CTest still requires a fresh CI run before it can be marked validated. A local Linux/Plasma VM run has not been performed.
+
 ## KDE/Wayland boundary
 
 The app leaves the Qt platform plugin and session variables alone, so in a Plasma session Qt can use the session's Wayland or X11 connection. The `qt6-wayland` package provides the Qt Wayland platform plugin; Debian's `libqt6gui6` package provides the offscreen plugin used by CI. AERIS is not a Wayland compositor and does not replace KWin.
