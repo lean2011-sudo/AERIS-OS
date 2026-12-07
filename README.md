@@ -2,7 +2,7 @@
 
 AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
 
-> **Project status:** Early development. AERIS OS is not yet a bootable operating system; the first interactive desktop UI prototype is now in the repository.
+> **Project status:** Early development. AERIS OS is not yet bootable. The repository contains an early Qt Quick desktop-shell prototype; it has not yet been validated through a successful local build and launch.
 
 ## Vision
 
@@ -33,7 +33,12 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 ```text
 .
 ├── AGENTS.md
-├── docs/
+├── CMakeLists.txt
+├── qml/
+│   └── Main.qml
+├── src/
+│   └── main.cpp
+└── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DECISIONS.md
 │   └── ROADMAP.md
@@ -44,8 +49,10 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 
 - [x] Project repository created
 - [x] Project vision and initial direction documented
-- [ ] Select and validate the desktop technology stack
-- [ ] Create the first desktop-shell prototype
+- [x] Choose Qt 6 Quick / QML for the initial desktop UI prototype
+- [x] Create the first interactive desktop-shell prototype
+- [ ] Build and validate the desktop prototype on a development machine
+- [ ] Select and validate the distribution base and image-building workflow
 - [ ] Create a reproducible bootable ISO
 - [ ] Test boot and installation in a virtual machine
 
