@@ -12,6 +12,12 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
+# Qt 6.8+ needs a qmldir in each QML subdirectory so its implicit imports
+# resolve to this module. Keep compatibility with the project's Qt 6.5 minimum.
+if(QT_KNOWN_POLICY_QTP0004)
+    qt_policy(SET QTP0004 NEW)
+endif()
+
 qt_add_executable(aeris-shell
     src/main.cpp
 )
