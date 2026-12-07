@@ -23,11 +23,9 @@ TestCase {
         desktop.nightLightEnabled = false
     }
 
-    function typeText(item, text) {
+    function typeText(text) {
         for (var index = 0; index < text.length; ++index) {
-            var code = text.charCodeAt(index)
-            var key = code >= 97 && code <= 122 ? Qt.Key_A + code - 97 : code
-            keyClick(item, key)
+            keyClick(text.charAt(index))
         }
     }
 
@@ -39,20 +37,21 @@ TestCase {
 
         var search = findChild(desktop, "launcherSearch")
         verify(search !== null)
-        tryVerify(function() { return search.focus })
-        typeText(search, "browser")
+        desktop.requestActivate()
+        tryVerify(function() { return search.activeFocus })
+        typeText("browser")
         tryCompare(desktop, "appQuery", "browser")
         compare(desktop.filteredApps().length, 1)
         compare(desktop.filteredApps()[0].name, "Browser")
 
-        keyClick(search, Qt.Key_A, Qt.ControlModifier)
-        typeText(search, "no-such-app")
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        typeText("no-such-app")
         tryCompare(desktop, "appQuery", "no-such-app")
         var emptyResult = findChild(desktop, "emptySearchResult")
         verify(emptyResult !== null)
         tryVerify(function() { return emptyResult.visible })
 
-        keyClick(search, Qt.Key_Escape)
+        keyClick(Qt.Key_Escape)
         tryCompare(desktop, "launcherOpen", false)
     }
 
