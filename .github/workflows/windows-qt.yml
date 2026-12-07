@@ -40,12 +40,6 @@ jobs:
         shell: pwsh
         run: Add-Content -Path $env:GITHUB_PATH -Value 'C:\Qt\6.8.3\msvc2022_64\bin'
 
-      - name: Run Qt Quick interaction checks
-        env:
-          QT_QPA_PLATFORM: offscreen
-          CMAKE_PREFIX_PATH: C:\Qt\6.8.3\msvc2022_64
-        run: ctest --test-dir build -C Release --verbose --output-on-failure
-
       - name: Confirm the desktop window starts
         shell: pwsh
         run: |
@@ -63,3 +57,17 @@ jobs:
               $process.WaitForExit()
             }
           }
+
+      - name: List Qt Quick test cases
+        shell: pwsh
+        run: |
+          & .\build\Release\aeris-shell-tests.exe -input "$PWD\tests\qml" -functions
+          if ($LASTEXITCODE -ne 0) {
+            throw "Qt Quick test discovery failed with exit code $LASTEXITCODE."
+          }
+
+      - name: Run Qt Quick interaction checks
+        env:
+          QT_QPA_PLATFORM: offscreen
+          CMAKE_PREFIX_PATH: C:\Qt\6.8.3\msvc2022_64
+        run: ctest --test-dir build -C Release --verbose --output-on-failure
