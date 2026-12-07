@@ -1,0 +1,58 @@
+# AERIS OS
+
+AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
+
+> **Project status:** Early development / planning. AERIS OS is not yet a bootable operating system.
+
+## Vision
+
+- A distinctive, elegant desktop with translucent surfaces, subtle motion and a first-class dock.
+- Practical multitasking, window snapping and workspace management.
+- A capable file manager and a unified system settings application.
+- Native Linux application support and a curated app store.
+- Optional Windows application compatibility through a clearly separated compatibility layer.
+- A reliable installer and an installable ISO, tested in a virtual machine before any real-hardware installation.
+
+## Development principles
+
+1. Build on a trusted Linux base rather than writing a kernel or package manager from scratch.
+2. Keep the desktop experience, system integration and ISO build configuration in clearly separated components.
+3. Prefer open standards and free/open-source components.
+4. Never claim a feature works until it has been implemented and tested.
+5. Test boot and installation changes in a VM first. Do not overwrite a host system or physical disk during development.
+6. Keep the project buildable and documented at every milestone.
+
+## Initial technical direction
+
+The first prototype will investigate Debian as the base system and Debian Live `live-build` for producing a reproducible live/installable image. The desktop shell and its technology stack will be selected after a small technical evaluation.
+
+See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Codex instructions](AGENTS.md).
+
+## Repository layout
+
+```text
+.
+├── AGENTS.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── DECISIONS.md
+│   └── ROADMAP.md
+└── README.md
+```
+
+## Current status
+
+- [x] Project repository created
+- [x] Project vision and initial direction documented
+- [ ] Select and validate the desktop technology stack
+- [ ] Create the first desktop-shell prototype
+- [ ] Create a reproducible bootable ISO
+- [ ] Test boot and installation in a virtual machine
+
+## Safety
+
+AERIS OS is developed and tested in isolated virtual machines first. Do not run destructive disk, partitioning, bootloader or installer commands on a daily-use machine. Any installer work must include explicit target-disk confirmation and safeguards.
+
+## License
+
+No license has been selected yet. Until one is added, all rights are reserved by default.
