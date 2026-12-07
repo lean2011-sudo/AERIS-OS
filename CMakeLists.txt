@@ -54,6 +54,9 @@ if(BUILD_TESTING)
     )
 
     add_test(NAME aeris-shell-quicktests
-        COMMAND aeris-shell-tests -platform offscreen
+        COMMAND aeris-shell-tests
+            -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/qml"
+            -platform offscreen
+            -v2
     )
 endif()

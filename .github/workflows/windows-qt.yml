@@ -44,7 +44,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           CMAKE_PREFIX_PATH: C:\Qt\6.8.3\msvc2022_64
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --verbose --output-on-failure
 
       - name: Confirm the desktop window starts
         shell: pwsh
