@@ -1,4 +1,4 @@
-name: AERIS desktop builds
+name: AERIS Windows and Debian builds
 
 on:
   push:
