@@ -45,6 +45,33 @@ ApplicationWindow {
         })
     }
 
+    function dockEntry(pageName) {
+        for (let index = 0; index < dockItems.count; ++index) {
+            const item = dockItems.itemAt(index)
+            if (item && item.pageName === pageName)
+                return item
+        }
+        return null
+    }
+
+    function settingsCategoryEntry(categoryName) {
+        for (let index = 0; index < settingsCategories.count; ++index) {
+            const item = settingsCategories.itemAt(index)
+            if (item && item.categoryName === categoryName)
+                return item
+        }
+        return null
+    }
+
+    function appearanceThemeEntry(themeName) {
+        for (let index = 0; index < appearanceThemes.count; ++index) {
+            const item = appearanceThemes.itemAt(index)
+            if (item && item.themeName === themeName)
+                return item
+        }
+        return null
+    }
+
     function openPage(pageName) {
         if (pageName === "Settings" && !settingsOpen)
             pageBeforeSettings = activePage
@@ -441,8 +468,10 @@ ApplicationWindow {
                             anchors.margins: 14
                             spacing: 14
                             Repeater {
+                                id: settingsCategories
                                 model: ["Appearance", "Display", "Network", "Sound", "Bluetooth", "About"]
                                 delegate: Rectangle {
+                                    property string categoryName: modelData
                                     objectName: "settingsCategory-" + modelData
                                     width: parent.width
                                     height: 34
@@ -488,12 +517,14 @@ ApplicationWindow {
                                 spacing: 12
                                 visible: root.settingsCategory === "Appearance"
                                 Repeater {
+                                    id: appearanceThemes
                                     model: [
                                         { name: "Midnight", color: "#101a30" },
                                         { name: "Arctic", color: "#c5d7ed" },
                                         { name: "Violet", color: "#45356e" }
                                     ]
                                     delegate: Rectangle {
+                                        property string themeName: modelData.name
                                         objectName: "appearanceTheme-" + modelData.name
                                         Layout.preferredWidth: 112
                                         Layout.preferredHeight: 74
@@ -543,6 +574,7 @@ ApplicationWindow {
             spacing: 12
 
             Repeater {
+                id: dockItems
                 model: [
                     { name: "Home", glyph: "✦", tint: "#b7ccff" },
                     { name: "Files", glyph: "▣", tint: "#91b9ed" },
@@ -552,6 +584,7 @@ ApplicationWindow {
                 ]
 
                 delegate: Rectangle {
+                    property string pageName: modelData.name
                     objectName: "dockItem-" + modelData.name
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48

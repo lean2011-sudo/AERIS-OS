@@ -31,7 +31,7 @@ TestCase {
 
         var search = findChild(desktop, "launcherSearch")
         verify(search !== null)
-        tryVerify(function() { return search.activeFocus })
+        tryVerify(function() { return search.focus })
         keyClicks(search, "browser")
         tryCompare(desktop, "appQuery", "browser")
         compare(desktop.filteredApps().length, 1)
@@ -59,15 +59,15 @@ TestCase {
         mouseClick(openSettingsButton)
         tryCompare(desktop, "settingsOpen", true)
 
-        var networkCategory = findChild(desktop, "settingsCategory-Network")
+        var networkCategory = desktop.settingsCategoryEntry("Network")
         verify(networkCategory !== null)
         mouseClick(networkCategory)
         compare(desktop.settingsCategory, "Network")
 
-        var appearanceCategory = findChild(desktop, "settingsCategory-Appearance")
+        var appearanceCategory = desktop.settingsCategoryEntry("Appearance")
         verify(appearanceCategory !== null)
         mouseClick(appearanceCategory)
-        var arcticTheme = findChild(desktop, "appearanceTheme-Arctic")
+        var arcticTheme = desktop.appearanceThemeEntry("Arctic")
         verify(arcticTheme !== null)
         tryVerify(function() { return arcticTheme.visible && arcticTheme.width > 0 })
         mouseClick(arcticTheme)
@@ -93,7 +93,7 @@ TestCase {
                    wifiSwitch.indicator.y + wifiSwitch.indicator.height / 2)
         tryCompare(desktop, "wifiEnabled", false)
 
-        var filesItem = findChild(desktop, "dockItem-Files")
+        var filesItem = desktop.dockEntry("Files")
         verify(filesItem !== null)
         mouseClick(filesItem)
         tryCompare(desktop, "activePage", "Files")
