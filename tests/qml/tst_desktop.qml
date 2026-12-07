@@ -24,8 +24,11 @@ TestCase {
     }
 
     function typeText(item, text) {
-        for (var index = 0; index < text.length; ++index)
-            keyClick(item, text.charCodeAt(index))
+        for (var index = 0; index < text.length; ++index) {
+            var code = text.charCodeAt(index)
+            var key = code >= 97 && code <= 122 ? Qt.Key_A + code - 97 : code
+            keyClick(item, key)
+        }
     }
 
     function test_launcher_search_and_escape() {

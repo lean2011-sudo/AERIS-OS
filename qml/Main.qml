@@ -364,6 +364,7 @@ ApplicationWindow {
                 TextField {
                     id: appSearch
                     objectName: "launcherSearch"
+                    focus: root.launcherOpen
                     Layout.fillWidth: true
                     placeholderText: "Search applications…"
                     text: root.appQuery
@@ -374,10 +375,6 @@ ApplicationWindow {
                     Keys.onEscapePressed: root.launcherOpen = false
                     Connections {
                         target: root
-                        function onLauncherOpenChanged() {
-                            if (root.launcherOpen)
-                                Qt.callLater(function() { appSearch.forceActiveFocus() })
-                        }
                         function onAppQueryChanged() {
                             if (appSearch.text !== root.appQuery)
                                 appSearch.text = root.appQuery
