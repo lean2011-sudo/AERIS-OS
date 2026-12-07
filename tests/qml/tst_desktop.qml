@@ -50,9 +50,13 @@ TestCase {
 
     function test_settings_category_theme_and_return_page() {
         desktop.openPage("Files")
-        var settings = findChild(desktop, "dockItem-Settings")
-        verify(settings !== null)
-        mouseClick(settings)
+        var clockToggle = findChild(desktop, "quickPanelToggle")
+        verify(clockToggle !== null)
+        mouseClick(clockToggle)
+        tryCompare(desktop, "quickPanelOpen", true)
+        var openSettingsButton = findChild(desktop, "quickOpenSettings")
+        verify(openSettingsButton !== null)
+        mouseClick(openSettingsButton)
         tryCompare(desktop, "settingsOpen", true)
 
         var networkCategory = findChild(desktop, "settingsCategory-Network")
@@ -84,7 +88,9 @@ TestCase {
 
         var wifiSwitch = findChild(desktop, "quickWifiSwitch")
         verify(wifiSwitch !== null)
-        mouseClick(wifiSwitch)
+        mouseClick(wifiSwitch,
+                   wifiSwitch.indicator.x + wifiSwitch.indicator.width / 2,
+                   wifiSwitch.indicator.y + wifiSwitch.indicator.height / 2)
         tryCompare(desktop, "wifiEnabled", false)
 
         var filesItem = findChild(desktop, "dockItem-Files")

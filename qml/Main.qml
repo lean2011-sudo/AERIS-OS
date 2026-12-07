@@ -84,7 +84,6 @@ ApplicationWindow {
                 activePage = pageBeforeSettings
             settingsOpen = false
             appQuery = ""
-            appSearch.forceActiveFocus()
         }
     }
 
@@ -348,6 +347,10 @@ ApplicationWindow {
                     Keys.onEscapePressed: root.launcherOpen = false
                     Connections {
                         target: root
+                        function onLauncherOpenChanged() {
+                            if (root.launcherOpen)
+                                Qt.callLater(function() { appSearch.forceActiveFocus() })
+                        }
                         function onAppQueryChanged() {
                             if (appSearch.text !== root.appQuery)
                                 appSearch.text = root.appQuery
@@ -627,7 +630,12 @@ ApplicationWindow {
             Switch { objectName: "quickBluetoothSwitch"; text: "Bluetooth"; checked: root.bluetoothEnabled; onToggled: root.bluetoothEnabled = checked }
             Switch { objectName: "quickNightLightSwitch"; text: "Night light"; checked: root.nightLightEnabled; onToggled: root.nightLightEnabled = checked }
             Item { Layout.fillHeight: true }
-            Button { Layout.fillWidth: true; text: "Open Settings"; onClicked: { root.quickPanelOpen = false; root.openPage("Settings") } }
+            Button {
+                objectName: "quickOpenSettings"
+                Layout.fillWidth: true
+                text: "Open Settings"
+                onClicked: { root.quickPanelOpen = false; root.openPage("Settings") }
+            }
         }
     }
 
