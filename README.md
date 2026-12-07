@@ -38,9 +38,10 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 │   └── Main.qml
 ├── src/
 │   └── main.cpp
-└── docs/
+├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DECISIONS.md
+│   ├── DESKTOP-PROTOTYPE.md
 │   └── ROADMAP.md
 └── README.md
 ```
@@ -49,7 +50,7 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 
 - [x] Project repository created
 - [x] Project vision and initial direction documented
-- [x] Choose Qt 6 Quick / QML for the initial desktop UI prototype
+- [x] Select Qt 6 Quick / QML for the initial desktop UI prototype
 - [x] Create the first interactive desktop-shell prototype
 - [ ] Build and validate the desktop prototype on a development machine
 - [ ] Select and validate the distribution base and image-building workflow
