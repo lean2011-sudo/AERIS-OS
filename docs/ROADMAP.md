@@ -16,6 +16,8 @@ This roadmap describes milestones, not promises or completed features.
 - [x] Prototype the AERIS visual language
 - [x] Implement a basic shell/panel and application launcher
 - [x] Add a dock prototype
+- [x] Add navigable Home, Files, Browser, Store, Terminal and About preview pages
+- [x] Add local sample navigation, search and explicit preview labels
 - [ ] Validate keyboard, mouse and display scaling
 - [ ] Test on modest hardware and in a VM
 
@@ -37,7 +39,7 @@ This roadmap describes milestones, not promises or completed features.
 
 ## Phase 4 — Applications and compatibility
 
-- [ ] Application store prototype
+- [x] Application catalog preview
 - [ ] Native package integration
 - [ ] Evaluate Flatpak
 - [ ] Optional Wine integration with clear compatibility notes
