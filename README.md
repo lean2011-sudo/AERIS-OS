@@ -1,6 +1,6 @@
 # AERIS OS
 
-[![AERIS desktop builds](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml)
+[![Windows Qt build](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml)
 
 AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
 

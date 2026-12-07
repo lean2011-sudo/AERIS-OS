@@ -18,7 +18,7 @@ sudo apt install --no-install-recommends \
   build-essential cmake ninja-build \
   qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
   qml6-module-qtquick-controls qml6-module-qtquick-layouts \
-  qml6-module-qttest qt6-wayland qt6-qpa-plugins desktop-file-utils
+  qml6-module-qttest qt6-wayland desktop-file-utils
 ```
 
 From the repository root, build and run the automated Qt Quick checks:
@@ -33,19 +33,19 @@ Then start the application from the logged-in Plasma session:
 bash scripts/run-aeris-shell.sh
 ```
 
-KWin manages the AERIS window like any other application. The launcher can also find **AERIS Desktop** after installation of the CMake `install` target. To stage an install in the repository without changing the VM, run:
+KWin manages the AERIS window like any other application. Installing under a prefix visible in the session's `XDG_DATA_DIRS` adds **AERIS Desktop** to the application menu. To stage the files inside the repository without registering them in KDE, run:
 
 ```sh
 cmake --install build --prefix "$PWD/build/stage"
 ```
 
-The installed launcher entry is `build/stage/share/applications/aeris-shell.desktop`. Run the staged executable directly with `build/stage/bin/aeris-shell`.
+The staged launcher entry is `build/stage/share/applications/aeris-shell.desktop`; it is not registered in KDE by this staging command. Run the staged executable directly with `build/stage/bin/aeris-shell`.
 
-The existing desktop CI workflow includes a Debian Trixie job that compiles, installs, runs the Qt Quick suite offscreen, and checks that the GUI event loop stays alive for five seconds with Qt's offscreen platform. Its smoke check verifies process startup, not visible rendering in Plasma. A visual Wayland check requires the VM steps above.
+The existing desktop CI workflow includes a Debian Trixie job that checks shell syntax, compiles, installs, runs the Qt Quick suite offscreen, runs the `aeris-shell-startup` CTest, and repeats the startup check on the staged executable. The CTest check verifies the app remains alive for five seconds using Qt's offscreen platform; it does not verify visible rendering in Plasma. A visual Wayland check requires the VM steps above.
 
 ## KDE/Wayland boundary
 
-The app leaves the Qt platform plugin and session variables alone, so in a Plasma session Qt can use the session's Wayland or X11 connection. The `qt6-wayland` package provides the Qt Wayland platform plugin. AERIS is not a Wayland compositor and does not replace KWin.
+The app leaves the Qt platform plugin and session variables alone, so in a Plasma session Qt can use the session's Wayland or X11 connection. The `qt6-wayland` package provides the Qt Wayland platform plugin; Debian's `libqt6gui6` package provides the offscreen plugin used by CI. AERIS is not a Wayland compositor and does not replace KWin.
 
 The first integration step should keep Plasma's session manager, KWin, portals and background services. A future AERIS session could keep KWin as compositor/window manager while replacing Plasma's shell, but it needs a separate session launcher, startup/shutdown handling, service ownership, accessibility and recovery testing. Do not add a selectable session until those checks pass. An alternative is continuing to run AERIS as an app inside Plasma while adding integrations gradually.
 
@@ -74,5 +74,6 @@ Debian Live `live-build` remains a candidate for a later reproducible image. Kee
 - [Debian 13 release information](https://www.debian.org/releases/trixie/)
 - [Debian Qt Quick Controls package](https://packages.debian.org/trixie/qml6-module-qtquick-controls)
 - [Debian Qt Wayland platform plugin](https://packages.debian.org/trixie/qt6-wayland)
+- [Debian Qt GUI runtime plugin file list](https://packages.debian.org/trixie/amd64/libqt6gui6/filelist)
 - [Debian Live Manual](https://live-team.pages.debian.net/live-manual/html/live-manual/)
 - [KDE KWin developer documentation](https://develop.kde.org/docs/plasma/kwin/)

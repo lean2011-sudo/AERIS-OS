@@ -75,4 +75,16 @@ if(BUILD_TESTING)
     set_tests_properties(aeris-shell-quicktests PROPERTIES
         ENVIRONMENT "QT_QUICK_BACKEND=software"
     )
+
+    if(UNIX AND NOT APPLE)
+        add_test(NAME aeris-shell-startup
+            COMMAND bash
+                "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-linux-startup.sh"
+                "$<TARGET_FILE:aeris-shell>"
+        )
+        set_tests_properties(aeris-shell-startup PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+            TIMEOUT 15
+        )
+    endif()
 endif()
