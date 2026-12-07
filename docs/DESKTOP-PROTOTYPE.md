@@ -66,6 +66,13 @@ The CMake project installs the executable under the platform's standard binary d
 - Qt Quick tests cover launcher search and Escape, Settings category/theme selection and return navigation, the Wi-Fi switch, dock selection, and clock formatting/timer updates.
 - The Windows workflow compiles the app, runs those checks offscreen, and performs a five-second startup smoke check. Its latest result appears in the Windows Qt build badge in the README; this prototype is still not an operating system.
 
+## Validation record
+
+- 2026-12-07: [Windows Qt build run 47869866463](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47869866463) passed with Qt 6.8.3 and MSVC 2022 on `windows-2022`.
+- CMake configuration and compilation succeeded. The Qt Quick suite passed all six checks covering launcher search/Escape, Settings navigation and theme selection, Wi-Fi toggle, dock selection, and clock formatting/updates.
+- The workflow kept the desktop process running for its five-second startup check.
+- This is hosted CI evidence, not a local GUI session or visual inspection. On the local Windows machine used for this work, Windows Application Control blocked execution of the temporary Python runtime needed to install Qt; no system security settings were changed.
+
 ## Next engineering milestone
 
 Validate the Qt build and run the shell on a supported development machine. Then replace demo actions with real desktop services and prototype the compositor/window-management layer separately. Do not treat this application window as the final desktop shell.
