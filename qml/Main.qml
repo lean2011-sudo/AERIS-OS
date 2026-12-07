@@ -312,7 +312,7 @@ ApplicationWindow {
 
         // App launcher overlay
         Rectangle {
-            visible: opacity > 0.01
+            visible: root.launcherOpen || opacity > 0.01
             enabled: root.launcherOpen
             opacity: root.launcherOpen ? 1 : 0
             scale: root.launcherOpen ? 1 : 0.97
@@ -405,7 +405,7 @@ ApplicationWindow {
 
         // Settings view
         Rectangle {
-            visible: opacity > 0.01
+            visible: root.settingsOpen || opacity > 0.01
             enabled: root.settingsOpen
             opacity: root.settingsOpen ? 1 : 0
             scale: root.settingsOpen ? 1 : 0.985
@@ -604,7 +604,7 @@ ApplicationWindow {
 
     // Quick settings panel
     Rectangle {
-        visible: opacity > 0.01
+        visible: root.quickPanelOpen || opacity > 0.01
         enabled: root.quickPanelOpen
         opacity: root.quickPanelOpen ? 1 : 0
         scale: root.quickPanelOpen ? 1 : 0.96
