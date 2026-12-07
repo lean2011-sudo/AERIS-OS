@@ -10,7 +10,9 @@ The first Qt Quick shell prototype includes:
 - An application launcher overlay with six prototype entries.
 - A Settings preview with appearance choices.
 - A quick-settings panel with interactive Wi-Fi, Bluetooth and night-light demo toggles.
-- Keyboard shortcuts: Meta opens the launcher; Escape closes overlays.
+- A live clock that refreshes once per second.
+- An application search that filters the prototype catalog and shows an empty state when there are no matches.
+- Keyboard shortcuts: Meta+Space opens the launcher; Escape closes overlays.
 
 ## Important limitations
 
@@ -18,7 +20,7 @@ This is a UI prototype, not yet a complete desktop environment:
 - Dock entries switch prototype views; they do not launch native applications yet.
 - Quick-setting toggles are visual state only and do not change real networking or Bluetooth.
 - The window is a normal Qt application, not yet a Wayland compositor or window manager.
-- The app catalog and appearance choices are sample data.
+- The app catalog and appearance choices are sample data. Search only filters this local sample catalog.
 - No ISO or installer is included in this milestone.
 
 ## Build on a Debian/Ubuntu development environment
@@ -37,4 +39,4 @@ On Windows, the same source can be opened in VS Code, but a Qt 6 desktop kit is 
 
 ## Next engineering milestone
 
-Replace demo actions with real desktop services, then prototype the compositor/window-management layer separately. Do not treat this application window as the final desktop shell.
+Validate the Qt build and run the shell on a supported development machine. Then replace demo actions with real desktop services and prototype the compositor/window-management layer separately. Do not treat this application window as the final desktop shell.
