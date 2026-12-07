@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.21)
 
 project(AERISDesktop VERSION 0.1.0 LANGUAGES CXX)
 
+include(GNUInstallDirs)
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -30,3 +33,27 @@ install(TARGETS aeris-shell
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(BUILD_TESTING)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS QuickTest)
+
+    add_executable(aeris-shell-tests
+        tests/quicktest.cpp
+    )
+
+    target_link_libraries(aeris-shell-tests
+        PRIVATE
+            Qt6::QuickTest
+            Qt6::Qml
+            Qt6::Quick
+            Qt6::QuickControls2
+    )
+
+    target_compile_definitions(aeris-shell-tests PRIVATE
+        "QUICK_TEST_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/qml\""
+    )
+
+    add_test(NAME aeris-shell-quicktests
+        COMMAND aeris-shell-tests -platform offscreen
+    )
+endif()

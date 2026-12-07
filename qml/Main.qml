@@ -5,12 +5,13 @@ import QtQuick.Window
 
 ApplicationWindow {
     id: root
-    width: 1440
-    height: 900
-    minimumWidth: 1024
-    minimumHeight: 680
+    objectName: "desktopWindow"
+    width: 1280
+    height: 800
+    minimumWidth: 760
+    minimumHeight: 560
     visible: true
-    visibility: Window.Maximized
+    visibility: Window.Windowed
     title: "AERIS Desktop"
     color: "#090d18"
 
@@ -21,7 +22,11 @@ ApplicationWindow {
     property bool wifiEnabled: true
     property bool bluetoothEnabled: true
     property bool nightLightEnabled: false
-    property var currentTime: new Date()
+    property string pageBeforeSettings: "Home"
+    property string settingsCategory: "Appearance"
+    property string selectedTheme: "Midnight"
+    property string appQuery: ""
+    property date currentTime: new Date()
     property var appCatalog: [
         { name: "Files", glyph: "▣", color: "#78a9e8" },
         { name: "Browser", glyph: "◉", color: "#8db9dc" },
@@ -31,18 +36,22 @@ ApplicationWindow {
         { name: "About", glyph: "✦", color: "#a9c5ff" }
     ]
 
-    function showLauncher() {
-        launcherOpen = !launcherOpen
-        if (launcherOpen) {
-            appSearch.text = ""
-            appSearch.forceActiveFocus()
-        }
+    function filteredApps() {
+        const query = appQuery.trim().toLocaleLowerCase()
+        if (!query)
+            return appCatalog
+        return appCatalog.filter(function(app) {
+            return app.name.toLocaleLowerCase().indexOf(query) !== -1
+        })
     }
 
     function openPage(pageName) {
+        if (pageName === "Settings" && !settingsOpen)
+            pageBeforeSettings = activePage
         activePage = pageName
         launcherOpen = false
         settingsOpen = pageName === "Settings"
+        quickPanelOpen = false
     }
 
     Timer {
@@ -51,6 +60,32 @@ ApplicationWindow {
         running: true
         triggeredOnStart: true
         onTriggered: root.currentTime = new Date()
+    }
+
+    function closeSettings() {
+        settingsOpen = false
+        activePage = pageBeforeSettings
+    }
+
+    function toggleQuickPanel() {
+        quickPanelOpen = !quickPanelOpen
+        if (quickPanelOpen) {
+            launcherOpen = false
+            if (settingsOpen)
+                closeSettings()
+        }
+    }
+
+    function toggleLauncher() {
+        launcherOpen = !launcherOpen
+        if (launcherOpen) {
+            quickPanelOpen = false
+            if (settingsOpen)
+                activePage = pageBeforeSettings
+            settingsOpen = false
+            appQuery = ""
+            appSearch.forceActiveFocus()
+        }
     }
 
     Rectangle {
@@ -140,6 +175,7 @@ ApplicationWindow {
                 Layout.preferredHeight: 28
 
                 Text {
+                    objectName: "systemClockText"
                     anchors.centerIn: parent
                     text: Qt.formatDateTime(root.currentTime, "ddd, d MMM  •  hh:mm")
                     color: "#f2f5fc"
@@ -147,8 +183,9 @@ ApplicationWindow {
                 }
 
                 MouseArea {
+                    objectName: "quickPanelToggle"
                     anchors.fill: parent
-                    onClicked: root.quickPanelOpen = !root.quickPanelOpen
+                    onClicked: root.toggleQuickPanel()
                 }
             }
         }
@@ -260,7 +297,7 @@ ApplicationWindow {
                     spacing: 10
                     Button {
                         text: "Explore apps  →"
-                        onClicked: root.showLauncher()
+                        onClicked: root.toggleLauncher()
                         background: Rectangle { radius: 10; color: "#dce7ff" }
                         contentItem: Text { text: parent.text; color: "#17243d"; font.pixelSize: 12; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
@@ -276,7 +313,12 @@ ApplicationWindow {
 
         // App launcher overlay
         Rectangle {
-            visible: root.launcherOpen
+            visible: opacity > 0.01
+            enabled: root.launcherOpen
+            opacity: root.launcherOpen ? 1 : 0
+            scale: root.launcherOpen ? 1 : 0.97
+            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             anchors.fill: parent
             radius: 24
             color: "#e60b1221"
@@ -295,11 +337,22 @@ ApplicationWindow {
                 }
                 TextField {
                     id: appSearch
+                    objectName: "launcherSearch"
                     Layout.fillWidth: true
                     placeholderText: "Search applications…"
+                    text: root.appQuery
+                    onTextEdited: root.appQuery = text
                     color: "#f5f7ff"
                     placeholderTextColor: "#7f8da7"
                     background: Rectangle { radius: 12; color: "#25334d"; border.color: "#3d5274" }
+                    Keys.onEscapePressed: root.launcherOpen = false
+                    Connections {
+                        target: root
+                        function onAppQueryChanged() {
+                            if (appSearch.text !== root.appQuery)
+                                appSearch.text = root.appQuery
+                        }
+                    }
                 }
                 GridLayout {
                     Layout.fillWidth: true
@@ -308,11 +361,10 @@ ApplicationWindow {
                     columnSpacing: 12
 
                     Repeater {
-                        model: root.appCatalog.filter(function(app) {
-                        return app.name.toLowerCase().indexOf(appSearch.text.trim().toLowerCase()) !== -1
-                    })
+                        model: root.filteredApps()
 
                         delegate: Rectangle {
+                            objectName: "launcherApp-" + modelData.name
                             Layout.fillWidth: true
                             Layout.preferredHeight: 104
                             radius: 16
@@ -332,12 +384,11 @@ ApplicationWindow {
                     }
                 }
                 Text {
+                    objectName: "emptySearchResult"
                     Layout.fillWidth: true
-                    visible: root.appCatalog.filter(function(app) {
-                        return app.name.toLowerCase().indexOf(appSearch.text.trim().toLowerCase()) !== -1
-                    }).length === 0
-                    text: "No applications found"
-                    color: "#9eacc4"
+                    visible: root.filteredApps().length === 0
+                    text: "No applications match your search."
+                    color: "#aebbd1"
                     font.pixelSize: 12
                     horizontalAlignment: Text.AlignHCenter
                 }
@@ -351,7 +402,12 @@ ApplicationWindow {
 
         // Settings view
         Rectangle {
-            visible: root.settingsOpen
+            visible: opacity > 0.01
+            enabled: root.settingsOpen
+            opacity: root.settingsOpen ? 1 : 0
+            scale: root.settingsOpen ? 1 : 0.985
+            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             anchors.fill: parent
             radius: 24
             color: "#ed111a2b"
@@ -365,7 +421,7 @@ ApplicationWindow {
                 RowLayout {
                     Text { text: "System Settings"; color: "#f4f6ff"; font.pixelSize: 25; font.weight: Font.Medium }
                     Item { Layout.fillWidth: true }
-                    Button { text: "✕"; onClicked: root.settingsOpen = false }
+                    Button { objectName: "settingsClose"; text: "✕"; onClicked: root.closeSettings() }
                 }
 
                 RowLayout {
@@ -383,10 +439,24 @@ ApplicationWindow {
                             spacing: 14
                             Repeater {
                                 model: ["Appearance", "Display", "Network", "Sound", "Bluetooth", "About"]
-                                delegate: Text {
-                                    text: modelData
-                                    color: index === 0 ? "#d9e6ff" : "#9eacc4"
-                                    font.pixelSize: 12
+                                delegate: Rectangle {
+                                    objectName: "settingsCategory-" + modelData
+                                    width: parent.width
+                                    height: 34
+                                    radius: 8
+                                    color: root.settingsCategory === modelData ? "#354967" : "transparent"
+                                    Text {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: modelData
+                                        color: root.settingsCategory === modelData ? "#d9e6ff" : "#9eacc4"
+                                        font.pixelSize: 12
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: root.settingsCategory = modelData
+                                    }
                                 }
                             }
                         }
@@ -401,10 +471,19 @@ ApplicationWindow {
                             anchors.fill: parent
                             anchors.margins: 22
                             spacing: 16
-                            Text { text: "Appearance"; color: "#f2f5ff"; font.pixelSize: 20 }
-                            Text { text: "Make AERIS feel like yours."; color: "#9eacc4"; font.pixelSize: 12 }
+                            Text { text: root.settingsCategory; color: "#f2f5ff"; font.pixelSize: 20 }
+                            Text {
+                                text: root.settingsCategory === "Appearance"
+                                    ? "Make AERIS feel like yours."
+                                    : root.settingsCategory + " preferences are a preview; system services are not connected yet."
+                                color: "#9eacc4"
+                                font.pixelSize: 12
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
                             RowLayout {
                                 spacing: 12
+                                visible: root.settingsCategory === "Appearance"
                                 Repeater {
                                     model: [
                                         { name: "Midnight", color: "#101a30" },
@@ -412,17 +491,31 @@ ApplicationWindow {
                                         { name: "Violet", color: "#45356e" }
                                     ]
                                     delegate: Rectangle {
+                                        objectName: "appearanceTheme-" + modelData.name
                                         Layout.preferredWidth: 112
                                         Layout.preferredHeight: 74
                                         radius: 12
                                         color: modelData.color
-                                        border.color: "#65ffffff"
+                                        border.color: root.selectedTheme === modelData.name ? "#c4d7ff" : "#65ffffff"
+                                        border.width: root.selectedTheme === modelData.name ? 2 : 1
                                         Text { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.margins: 9; text: modelData.name; color: index === 1 ? "#17243d" : "#ffffff"; font.pixelSize: 11 }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            onClicked: root.selectedTheme = modelData.name
+                                        }
                                     }
                                 }
                             }
                             Item { Layout.fillHeight: true }
-                            Text { text: "More settings will arrive as system services are implemented."; color: "#7f8da7"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                            Text {
+                                text: root.settingsCategory === "Appearance"
+                                    ? "Selected preview: " + root.selectedTheme + ". System-wide appearance integration is not connected yet."
+                                    : "More settings will arrive as system services are implemented."
+                                color: "#7f8da7"
+                                font.pixelSize: 11
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
                         }
                     }
                 }
@@ -456,12 +549,15 @@ ApplicationWindow {
                 ]
 
                 delegate: Rectangle {
+                    objectName: "dockItem-" + modelData.name
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
                     radius: 14
                     color: mouse.containsMouse ? "#425575" : "#263550"
                     border.color: "#25ffffff"
                     Behavior on color { ColorAnimation { duration: 130 } }
+                    scale: mouse.containsMouse ? 1.08 : 1
+                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -490,6 +586,7 @@ ApplicationWindow {
             }
 
             Rectangle {
+                objectName: "launcherButton"
                 Layout.preferredWidth: 48
                 Layout.preferredHeight: 48
                 radius: 14
@@ -497,14 +594,20 @@ ApplicationWindow {
                 Text { anchors.centerIn: parent; text: "⌘"; color: "#e4ecff"; font.pixelSize: 23 }
                 ToolTip.visible: launcherMouse.containsMouse
                 ToolTip.text: "App launcher"
-                MouseArea { id: launcherMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.showLauncher() }
+                MouseArea { id: launcherMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggleLauncher() }
             }
         }
     }
 
     // Quick settings panel
     Rectangle {
-        visible: root.quickPanelOpen
+        visible: opacity > 0.01
+        enabled: root.quickPanelOpen
+        opacity: root.quickPanelOpen ? 1 : 0
+        scale: root.quickPanelOpen ? 1 : 0.96
+        transformOrigin: Item.TopRight
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         anchors.top: topBar.bottom
         anchors.right: parent.right
         anchors.margins: 14
@@ -520,14 +623,15 @@ ApplicationWindow {
             anchors.margins: 18
             spacing: 12
             Text { text: "Quick settings"; color: "#f4f6ff"; font.pixelSize: 18; font.weight: Font.Medium }
-            Switch { text: "Wi-Fi"; checked: root.wifiEnabled; onToggled: root.wifiEnabled = checked }
-            Switch { text: "Bluetooth"; checked: root.bluetoothEnabled; onToggled: root.bluetoothEnabled = checked }
-            Switch { text: "Night light"; checked: root.nightLightEnabled; onToggled: root.nightLightEnabled = checked }
+            Switch { objectName: "quickWifiSwitch"; text: "Wi-Fi"; checked: root.wifiEnabled; onToggled: root.wifiEnabled = checked }
+            Switch { objectName: "quickBluetoothSwitch"; text: "Bluetooth"; checked: root.bluetoothEnabled; onToggled: root.bluetoothEnabled = checked }
+            Switch { objectName: "quickNightLightSwitch"; text: "Night light"; checked: root.nightLightEnabled; onToggled: root.nightLightEnabled = checked }
             Item { Layout.fillHeight: true }
             Button { Layout.fillWidth: true; text: "Open Settings"; onClicked: { root.quickPanelOpen = false; root.openPage("Settings") } }
         }
     }
 
-    Shortcut { sequence: "Meta+Space"; onActivated: root.showLauncher() }
-    Shortcut { sequence: "Escape"; onActivated: { root.launcherOpen = false; root.quickPanelOpen = false; root.settingsOpen = false } }
+    Shortcut { sequence: "Meta+Space"; onActivated: root.toggleLauncher() }
+    Shortcut { sequence: "Ctrl+Space"; onActivated: root.toggleLauncher() }
+    Shortcut { sequence: "Escape"; onActivated: { if (root.settingsOpen) root.closeSettings(); root.launcherOpen = false; root.quickPanelOpen = false } }
 }

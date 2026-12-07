@@ -13,9 +13,9 @@ This roadmap describes milestones, not promises or completed features.
 ## Phase 1 — Desktop prototype
 
 - [ ] Create a bootable development environment
-- [ ] Prototype the AERIS visual language
-- [ ] Implement a basic shell/panel and application launcher
-- [ ] Add a dock prototype
+- [x] Prototype the AERIS visual language
+- [x] Implement a basic shell/panel and application launcher
+- [x] Add a dock prototype
 - [ ] Validate keyboard, mouse and display scaling
 - [ ] Test on modest hardware and in a VM
 

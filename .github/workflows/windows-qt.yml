@@ -1,0 +1,65 @@
+name: Windows Qt build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python for Qt packages
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install account-free Qt package tool
+        run: python -m pip install --disable-pip-version-check aqtinstall==3.3.0
+
+      - name: Install Qt 6.8.3 for MSVC 2022
+        run: python -m aqt install-qt --outputdir C:\Qt windows desktop 6.8.3 win64_msvc2022_64
+
+      - name: Configure and compile
+        shell: pwsh
+        run: |
+          $env:CMAKE_PREFIX_PATH = 'C:\Qt\6.8.3\msvc2022_64'
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64
+          cmake --build build --config Release --parallel
+
+      - name: Add Qt runtime to PATH
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_PATH -Value 'C:\Qt\6.8.3\msvc2022_64\bin'
+
+      - name: Run Qt Quick interaction checks
+        env:
+          QT_QPA_PLATFORM: offscreen
+          CMAKE_PREFIX_PATH: C:\Qt\6.8.3\msvc2022_64
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Confirm the desktop window starts
+        shell: pwsh
+        run: |
+          $app = Join-Path $PWD 'build\Release\aeris-shell.exe'
+          $process = Start-Process -FilePath $app -WorkingDirectory (Split-Path $app) -PassThru
+          try {
+            Start-Sleep -Seconds 5
+            if ($process.HasExited) {
+              throw "AERIS Desktop exited during the startup smoke check (exit code $($process.ExitCode))."
+            }
+          }
+          finally {
+            if (-not $process.HasExited) {
+              Stop-Process -Id $process.Id
+              $process.WaitForExit()
+            }
+          }

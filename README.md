@@ -1,5 +1,7 @@
 # AERIS OS
 
+[![Windows Qt build](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml)
+
 AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
 
 > **Project status:** Early development. AERIS OS is not yet bootable. The repository contains an early Qt Quick desktop-shell prototype; it has not yet been validated through a successful local build and launch.
@@ -32,18 +34,21 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 
 ```text
 .
+├── .github/workflows/windows-qt.yml
 ├── AGENTS.md
+├── .gitignore
 ├── CMakeLists.txt
-├── qml/
-│   └── Main.qml
-├── src/
-│   └── main.cpp
 ├── docs/
 │   ├── ARCHITECTURE.md
-│   ├── DECISIONS.md
 │   ├── DESKTOP-PROTOTYPE.md
+│   ├── DECISIONS.md
 │   └── ROADMAP.md
-└── README.md
+├── README.md
+├── qml/Main.qml
+├── src/main.cpp
+└── tests/
+    ├── quicktest.cpp
+    └── qml/tst_desktop.qml
 ```
 
 ## Current status
