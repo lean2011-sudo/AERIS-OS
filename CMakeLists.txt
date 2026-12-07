@@ -60,4 +60,7 @@ if(BUILD_TESTING)
             -v2
             -o -,txt
     )
+    set_tests_properties(aeris-shell-quicktests PROPERTIES
+        ENVIRONMENT "QT_QUICK_BACKEND=software"
+    )
 endif()
