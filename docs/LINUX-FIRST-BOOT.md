@@ -41,7 +41,7 @@ cmake --install build --prefix "$PWD/build/stage"
 
 The installed launcher entry is `build/stage/share/applications/aeris-shell.desktop`. Run the staged executable directly with `build/stage/bin/aeris-shell`.
 
-The Linux CI workflow is configured to use a Debian Trixie container to compile, install, run the Qt Quick suite offscreen, and check that the GUI event loop stays alive for five seconds with Qt's offscreen platform. That smoke check verifies process startup, not visible rendering in Plasma. A visual Wayland check requires the VM steps above.
+The existing desktop CI workflow includes a Debian Trixie job that compiles, installs, runs the Qt Quick suite offscreen, and checks that the GUI event loop stays alive for five seconds with Qt's offscreen platform. Its smoke check verifies process startup, not visible rendering in Plasma. A visual Wayland check requires the VM steps above.
 
 ## KDE/Wayland boundary
 

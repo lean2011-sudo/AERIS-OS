@@ -1,7 +1,6 @@
 # AERIS OS
 
-[![Windows Qt build](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml)
-[![Debian Linux Qt build](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/linux-debian.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/linux-debian.yml)
+[![AERIS desktop builds](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml)
 
 AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
 
@@ -37,9 +36,7 @@ See [Architecture](docs/ARCHITECTURE.md), [Linux first start](docs/LINUX-FIRST-B
 
 ```text
 .
-├── .github/workflows/
-│   ├── linux-debian.yml
-│   └── windows-qt.yml
+├── .github/workflows/windows-qt.yml
 ├── AGENTS.md
 ├── .gitignore
 ├── CMakeLists.txt
