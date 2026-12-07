@@ -108,8 +108,11 @@ TestCase {
         verify(loader !== null)
         tryVerify(function() { return loader.item !== null && loader.item.objectName === "filesPage" })
         var filesPage = loader.item
-        var documents = filesPage.entryItem("Documents")
-        verify(documents !== null)
+        var documents = null
+        tryVerify(function() {
+            documents = filesPage.entryItem("Documents")
+            return documents !== null
+        })
         mouseClick(documents)
         tryCompare(filesPage, "currentFolder", "Documents")
         compare(filesPage.filteredEntries().length, 2)
