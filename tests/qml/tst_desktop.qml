@@ -23,6 +23,11 @@ TestCase {
         desktop.nightLightEnabled = false
     }
 
+    function typeText(item, text) {
+        for (var index = 0; index < text.length; ++index)
+            keyClick(item, text.charCodeAt(index))
+    }
+
     function test_launcher_search_and_escape() {
         var launcher = findChild(desktop, "launcherButton")
         verify(launcher !== null)
@@ -32,13 +37,13 @@ TestCase {
         var search = findChild(desktop, "launcherSearch")
         verify(search !== null)
         tryVerify(function() { return search.focus })
-        keyClicks(search, "browser")
+        typeText(search, "browser")
         tryCompare(desktop, "appQuery", "browser")
         compare(desktop.filteredApps().length, 1)
         compare(desktop.filteredApps()[0].name, "Browser")
 
         keyClick(search, Qt.Key_A, Qt.ControlModifier)
-        keyClicks(search, "no-such-app")
+        typeText(search, "no-such-app")
         tryCompare(desktop, "appQuery", "no-such-app")
         var emptyResult = findChild(desktop, "emptySearchResult")
         verify(emptyResult !== null)
