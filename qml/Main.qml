@@ -28,11 +28,6 @@ ApplicationWindow {
         settingsOpen = pageName === "Settings"
     }
 
-    FontLoader {
-        id: interFont
-        source: "qrc:/qt/qml/AerisShell/fonts/Inter-Regular.ttf"
-    }
-
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
@@ -470,7 +465,6 @@ ApplicationWindow {
                 radius: 14
                 color: "#34496c"
                 Text { anchors.centerIn: parent; text: "⌘"; color: "#e4ecff"; font.pixelSize: 23 }
-                MouseArea { anchors.fill: parent; onClicked: root.launcherOpen = !root.launcherOpen }
                 ToolTip.visible: launcherMouse.containsMouse
                 ToolTip.text: "App launcher"
                 MouseArea { id: launcherMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.launcherOpen = !root.launcherOpen }
@@ -504,6 +498,6 @@ ApplicationWindow {
         }
     }
 
-    Shortcut { sequence: "Meta"; onActivated: root.launcherOpen = !root.launcherOpen }
+    Shortcut { sequence: "Meta+Space"; onActivated: root.launcherOpen = !root.launcherOpen }
     Shortcut { sequence: "Escape"; onActivated: { root.launcherOpen = false; root.quickPanelOpen = false; root.settingsOpen = false } }
 }
