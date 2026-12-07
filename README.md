@@ -76,6 +76,7 @@ See [Architecture](docs/ARCHITECTURE.md), [Linux first start](docs/LINUX-FIRST-B
 - [x] Add navigable shell views with explicitly local Files, Browser, Store and Terminal previews
 - [x] Pass Windows Qt CI build, startup smoke check and 12 Qt Quick interaction checks ([run 47876398086](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47876398086))
 - [x] Add Debian Trixie Linux build/test workflow and KDE app launch entry
+- [x] Pass Debian Trixie CI build, two offscreen CTests and staged startup check ([run 47905066987](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47905066987))
 - [x] Set Debian 13 Trixie with KDE Plasma/KWin as the initial Linux validation target
 - [ ] Build and validate the desktop prototype on a local development machine
 - [ ] Visually validate AERIS as a Wayland client in a Debian 13 KDE Plasma VM
