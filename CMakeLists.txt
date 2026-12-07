@@ -58,7 +58,7 @@ if(BUILD_TESTING)
             -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/qml"
             -platform offscreen
             -v2
-            -o -,txt
+            -o "${CMAKE_CURRENT_BINARY_DIR}/aeris-shell-quicktests.txt,txt"
     )
     set_tests_properties(aeris-shell-quicktests PROPERTIES
         ENVIRONMENT "QT_QUICK_BACKEND=software"
