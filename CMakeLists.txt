@@ -21,6 +21,12 @@ qt_add_qml_module(aeris-shell
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/pages/HomePage.qml
+        qml/pages/FilesPage.qml
+        qml/pages/BrowserPage.qml
+        qml/pages/StorePage.qml
+        qml/pages/TerminalPage.qml
+        qml/pages/AboutPage.qml
 )
 
 target_link_libraries(aeris-shell

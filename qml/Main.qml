@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
+import "pages" as Pages
 
 ApplicationWindow {
     id: root
@@ -27,13 +28,14 @@ ApplicationWindow {
     property string selectedTheme: "Midnight"
     property string appQuery: ""
     property date currentTime: new Date()
+    property var availablePages: ["Home", "Files", "Browser", "Store", "Terminal", "About"]
     property var appCatalog: [
-        { name: "Files", glyph: "▣", color: "#78a9e8" },
-        { name: "Browser", glyph: "◉", color: "#8db9dc" },
-        { name: "Settings", glyph: "⚙", color: "#a8b4ce" },
+        { name: "Files", glyph: "F", color: "#78a9e8" },
+        { name: "Browser", glyph: "B", color: "#8db9dc" },
+        { name: "Settings", glyph: "S", color: "#a8b4ce" },
         { name: "Terminal", glyph: ">_", color: "#8f9cf0" },
-        { name: "Store", glyph: "◇", color: "#c5a5ef" },
-        { name: "About", glyph: "✦", color: "#a9c5ff" }
+        { name: "Store", glyph: "A", color: "#c5a5ef" },
+        { name: "About", glyph: "?", color: "#a9c5ff" }
     ]
 
     function filteredApps() {
@@ -52,6 +54,26 @@ ApplicationWindow {
                 return item
         }
         return null
+    }
+
+    function launcherEntry(appName) {
+        for (let index = 0; index < launcherItems.count; ++index) {
+            const item = launcherItems.itemAt(index)
+            if (item && item.appName === appName)
+                return item
+        }
+        return null
+    }
+
+    function pageComponentFor(pageName) {
+        switch (pageName) {
+        case "Files": return filesPageComponent
+        case "Browser": return browserPageComponent
+        case "Store": return storePageComponent
+        case "Terminal": return terminalPageComponent
+        case "About": return aboutPageComponent
+        default: return homePageComponent
+        }
     }
 
     function settingsCategoryEntry(categoryName) {
@@ -73,12 +95,32 @@ ApplicationWindow {
     }
 
     function openPage(pageName) {
+        if (pageName !== "Settings" && availablePages.indexOf(pageName) === -1)
+            return
         if (pageName === "Settings" && !settingsOpen)
             pageBeforeSettings = activePage
         activePage = pageName
         launcherOpen = false
         settingsOpen = pageName === "Settings"
         quickPanelOpen = false
+    }
+
+    Component {
+        id: homePageComponent
+        Pages.HomePage {
+            currentTime: root.currentTime
+            onNavigateRequested: function(pageName) { root.openPage(pageName) }
+        }
+    }
+    Component { id: filesPageComponent; Pages.FilesPage {} }
+    Component { id: browserPageComponent; Pages.BrowserPage {} }
+    Component { id: storePageComponent; Pages.StorePage {} }
+    Component { id: terminalPageComponent; Pages.TerminalPage {} }
+    Component {
+        id: aboutPageComponent
+        Pages.AboutPage {
+            onNavigateRequested: function(pageName) { root.openPage(pageName) }
+        }
     }
 
     Timer {
@@ -171,6 +213,14 @@ ApplicationWindow {
                 color: "#f4f6ff"
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
+                objectName: "homeNavigationButton"
+                activeFocusOnTab: true
+                Keys.onReturnPressed: root.openPage("Home")
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.openPage("Home")
+                }
             }
 
             Text {
@@ -217,126 +267,35 @@ ApplicationWindow {
         }
     }
 
-    // Desktop content
+    // Main page viewport and overlays
     Item {
         anchors.top: topBar.bottom
         anchors.bottom: dock.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 34
+        anchors.margins: 24
+        clip: true
 
-        ColumnLayout {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            spacing: 8
-
-            Text {
-                text: "Good afternoon."
-                color: "#f5f7ff"
-                font.pixelSize: 34
-                font.weight: Font.Light
+        Loader {
+            id: pageLoader
+            objectName: "pageLoader"
+            anchors.fill: parent
+            visible: root.activePage !== "Settings"
+            sourceComponent: root.pageComponentFor(root.activePage)
+            opacity: 1
+            onSourceComponentChanged: {
+                opacity = 0
+                pageFadeIn.restart()
             }
-            Text {
-                text: "A calmer space to get things done."
-                color: "#9eabc3"
-                font.pixelSize: 14
-            }
-        }
-
-        GridLayout {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            columns: 1
-            rowSpacing: 12
-
-            Rectangle {
-                Layout.preferredWidth: 210
-                Layout.preferredHeight: 112
-                radius: 18
-                color: "#a51b2940"
-                border.color: "#28ffffff"
-                Column {
-                    anchors.fill: parent
-                    anchors.margins: 16
-                    spacing: 7
-                    Text { text: "TODAY"; color: "#8fa4c5"; font.pixelSize: 10; font.letterSpacing: 1.4 }
-                    Text { text: Qt.formatDate(root.currentTime, "dddd"); color: "#f3f6ff"; font.pixelSize: 20; font.weight: Font.Medium }
-                    Text { text: Qt.formatDate(root.currentTime, "d MMMM yyyy"); color: "#aebbd1"; font.pixelSize: 11 }
-                }
-            }
-
-            Rectangle {
-                Layout.preferredWidth: 210
-                Layout.preferredHeight: 94
-                radius: 18
-                color: "#a51b2940"
-                border.color: "#28ffffff"
-                Column {
-                    anchors.fill: parent
-                    anchors.margins: 16
-                    spacing: 6
-                    Text { text: "AERIS OS"; color: "#8fa4c5"; font.pixelSize: 10; font.letterSpacing: 1.4 }
-                    Text { text: "Desktop 0.1"; color: "#f3f6ff"; font.pixelSize: 18; font.weight: Font.Medium }
-                    Text { text: "Early development build"; color: "#aebbd1"; font.pixelSize: 10 }
-                }
+            NumberAnimation {
+                id: pageFadeIn
+                target: pageLoader
+                property: "opacity"
+                to: 1
+                duration: 180
+                easing.type: Easing.OutCubic
             }
         }
-
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(590, parent.width * 0.62)
-            height: 220
-            radius: 26
-            color: "#a51b2940"
-            border.color: "#30ffffff"
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 24
-                spacing: 12
-
-                RowLayout {
-                    Text { text: "✦"; color: "#a9c5ff"; font.pixelSize: 20 }
-                    Text { text: "Welcome to AERIS"; color: "#f2f5ff"; font.pixelSize: 18; font.weight: Font.Medium }
-                    Item { Layout.fillWidth: true }
-                    Rectangle {
-                        radius: 8
-                        color: "#243653"
-                        width: 66
-                        height: 24
-                        Text { anchors.centerIn: parent; text: "PREVIEW"; color: "#bcd2ff"; font.pixelSize: 9; font.weight: Font.Bold }
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: "A fresh desktop, built around focus, clarity and control. This is the first interactive shell prototype."
-                    color: "#aebbd1"
-                    font.pixelSize: 13
-                    wrapMode: Text.WordWrap
-                }
-
-                Item { Layout.fillHeight: true }
-
-                RowLayout {
-                    spacing: 10
-                    Button {
-                        text: "Explore apps  →"
-                        onClicked: root.toggleLauncher()
-                        background: Rectangle { radius: 10; color: "#dce7ff" }
-                        contentItem: Text { text: parent.text; color: "#17243d"; font.pixelSize: 12; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    }
-                    Button {
-                        text: "System settings"
-                        onClicked: root.openPage("Settings")
-                        background: Rectangle { radius: 10; color: "#263550"; border.color: "#3d557b" }
-                        contentItem: Text { text: parent.text; color: "#e5edff"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    }
-                }
-            }
-        }
-
         // App launcher overlay
         Rectangle {
             visible: root.launcherOpen || opacity > 0.01
@@ -388,10 +347,17 @@ ApplicationWindow {
                     columnSpacing: 12
 
                     Repeater {
+                        id: launcherItems
                         model: root.filteredApps()
 
                         delegate: Rectangle {
+                            property string appName: modelData.name
                             objectName: "launcherApp-" + modelData.name
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Open " + modelData.name
+                            Keys.onReturnPressed: root.openPage(modelData.name)
+                            Keys.onSpacePressed: root.openPage(modelData.name)
                             Layout.fillWidth: true
                             Layout.preferredHeight: 104
                             radius: 16
@@ -446,8 +412,20 @@ ApplicationWindow {
                 spacing: 18
 
                 RowLayout {
-                    Text { text: "System Settings"; color: "#f4f6ff"; font.pixelSize: 25; font.weight: Font.Medium }
+                    ColumnLayout {
+                        spacing: 3
+                        Text { text: "Settings"; color: "#f4f6ff"; font.pixelSize: 24; font.weight: Font.Medium }
+                        Text { text: "Personalize this shell preview"; color: "#93a2bd"; font.pixelSize: 10 }
+                    }
                     Item { Layout.fillWidth: true }
+                    Rectangle {
+                        radius: 8
+                        color: "#302b3e"
+                        border.color: "#65517d"
+                        implicitWidth: settingsPreviewLabel.implicitWidth + 18
+                        implicitHeight: 28
+                        Text { id: settingsPreviewLabel; anchors.centerIn: parent; text: "PREVIEW ONLY"; color: "#dfc9ff"; font.pixelSize: 9; font.weight: Font.DemiBold }
+                    }
                     Button { objectName: "settingsClose"; text: "✕"; onClicked: root.closeSettings() }
                 }
 
@@ -473,6 +451,11 @@ ApplicationWindow {
                                     width: parent.width
                                     height: 34
                                     radius: 8
+                                    activeFocusOnTab: true
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: "Open " + modelData + " settings preview"
+                                    Keys.onReturnPressed: root.settingsCategory = categoryName
+                                    Keys.onSpacePressed: root.settingsCategory = categoryName
                                     color: root.settingsCategory === modelData ? "#354967" : "transparent"
                                     Text {
                                         anchors.fill: parent
@@ -523,6 +506,11 @@ ApplicationWindow {
                                     delegate: Rectangle {
                                         property string themeName: modelData.name
                                         objectName: "appearanceTheme-" + modelData.name
+                                        activeFocusOnTab: true
+                                        Accessible.role: Accessible.Button
+                                        Accessible.name: "Select " + modelData.name + " appearance preview"
+                                        Keys.onReturnPressed: root.selectedTheme = modelData.name
+                                        Keys.onSpacePressed: root.selectedTheme = modelData.name
                                         Layout.preferredWidth: 112
                                         Layout.preferredHeight: 74
                                         radius: 12
@@ -573,16 +561,23 @@ ApplicationWindow {
             Repeater {
                 id: dockItems
                 model: [
-                    { name: "Home", glyph: "✦", tint: "#b7ccff" },
-                    { name: "Files", glyph: "▣", tint: "#91b9ed" },
-                    { name: "Browser", glyph: "◉", tint: "#8ed0d2" },
-                    { name: "Store", glyph: "◇", tint: "#c5a5ef" },
+                    { name: "Home", glyph: "H", tint: "#b7ccff" },
+                    { name: "Files", glyph: "F", tint: "#91b9ed" },
+                    { name: "Browser", glyph: "B", tint: "#8ed0d2" },
+                    { name: "Store", glyph: "S", tint: "#c5a5ef" },
+                    { name: "Terminal", glyph: ">_", tint: "#9ca8ff" },
+                    { name: "About", glyph: "?", tint: "#a9c5ff" },
                     { name: "Settings", glyph: "⚙", tint: "#c1cce0" }
                 ]
 
                 delegate: Rectangle {
                     property string pageName: modelData.name
                     objectName: "dockItem-" + modelData.name
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Open " + modelData.name
+                    Keys.onReturnPressed: root.openPage(pageName)
+                    Keys.onSpacePressed: root.openPage(pageName)
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
                     radius: 14
@@ -620,6 +615,11 @@ ApplicationWindow {
 
             Rectangle {
                 objectName: "launcherButton"
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open application launcher"
+                Keys.onReturnPressed: root.toggleLauncher()
+                Keys.onSpacePressed: root.toggleLauncher()
                 Layout.preferredWidth: 48
                 Layout.preferredHeight: 48
                 radius: 14

@@ -44,7 +44,15 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 │   ├── DECISIONS.md
 │   └── ROADMAP.md
 ├── README.md
-├── qml/Main.qml
+├── qml/
+│   ├── Main.qml
+│   └── pages/
+│       ├── AboutPage.qml
+│       ├── BrowserPage.qml
+│       ├── FilesPage.qml
+│       ├── HomePage.qml
+│       ├── StorePage.qml
+│       └── TerminalPage.qml
 ├── src/main.cpp
 └── tests/
     ├── quicktest.cpp
@@ -58,6 +66,8 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 - [x] Select Qt 6 Quick / QML for the initial desktop UI prototype
 - [x] Create the first interactive desktop-shell prototype
 - [x] Build, check interactions and confirm startup on Windows CI
+- [x] Add navigable shell views with explicitly local Files, Browser, Store and Terminal previews
+- [x] Pass Windows Qt CI build, startup smoke check and 12 Qt Quick interaction checks ([run 47876398086](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47876398086))
 - [ ] Build and validate the desktop prototype on a local development machine
 - [ ] Select and validate the distribution base and image-building workflow
 - [ ] Create a reproducible bootable ISO

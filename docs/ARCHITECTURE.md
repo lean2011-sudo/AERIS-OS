@@ -29,6 +29,8 @@ The desktop should eventually contain independently maintainable components:
 
 The UI framework and compositor/window-manager approach are not decided yet. A small prototype should be used to compare options before committing.
 
+The current Qt Quick prototype now presents these areas as pages inside one shell window. Files, Browser, Store and Terminal are preview views backed only by bundled sample data and local UI logic. They are not yet integrated with the host filesystem, network, package manager or command shell, and do not settle the longer-term architecture above.
+
 ## 3. Application compatibility
 
 - Native Linux applications are the primary supported application model.
