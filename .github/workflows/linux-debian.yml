@@ -1,0 +1,50 @@
+name: Debian Linux Qt build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Build and verify inside Debian Trixie
+        shell: bash
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            debian:trixie-slim \
+            bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential cmake ninja-build \
+                qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
+                qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+                qml6-module-qttest qt6-wayland qt6-qpa-plugins \
+                libgl1-mesa-dri desktop-file-utils
+              bash scripts/build-linux.sh
+              desktop-file-validate packaging/aeris-shell.desktop
+              cmake --install build --prefix "$PWD/build/stage"
+              test -x build/stage/bin/aeris-shell
+              test -f build/stage/share/applications/aeris-shell.desktop
+              set +e
+              QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+                timeout --signal=TERM 5s build/stage/bin/aeris-shell
+              startup_status=$?
+              set -e
+              if [ "$startup_status" -ne 124 ]; then
+                echo "Startup smoke check exited unexpectedly (status $startup_status)." >&2
+                exit 1
+              fi
+            '

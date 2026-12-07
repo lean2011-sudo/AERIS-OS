@@ -40,6 +40,12 @@ install(TARGETS aeris-shell
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+if(UNIX AND NOT APPLE)
+    install(FILES packaging/aeris-shell.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+    )
+endif()
+
 if(BUILD_TESTING)
     find_package(Qt6 6.5 REQUIRED COMPONENTS QuickTest)
 

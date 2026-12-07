@@ -1,10 +1,11 @@
 # AERIS OS
 
 [![Windows Qt build](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/windows-qt.yml)
+[![Debian Linux Qt build](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/linux-debian.yml/badge.svg?branch=main)](https://github.com/lean2011-sudo/AERIS-OS/actions/workflows/linux-debian.yml)
 
 AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
 
-> **Project status:** Early development. AERIS OS is not yet bootable. The Qt Quick desktop-shell prototype builds and starts in the hosted Windows CI workflow; it has not been built or launched locally in this work session.
+> **Project status:** Early development. AERIS OS has no bootable image or dedicated desktop session. The Qt Quick shell is an application intended to run under a regular Linux desktop session; a Debian CI workflow is configured for Linux build and offscreen checks. A visible KDE/Wayland VM check remains outstanding.
 
 ## Vision
 
@@ -26,15 +27,19 @@ AERIS OS is an independent Linux distribution project focused on a polished, mod
 
 ## Initial technical direction
 
-The initial desktop UI prototype uses Qt 6 Quick / QML. Qt Quick provides reusable UI components and built-in animation support, making it a useful foundation for prototyping the AERIS visual language. This does not yet make it a Wayland compositor or a complete desktop environment. Debian and Debian Live `live-build` remain the initial candidates for the distribution base and image build.
+The initial desktop UI prototype uses Qt 6 Quick / QML. Qt Quick provides reusable UI components and built-in animation support, making it a useful foundation for prototyping the AERIS visual language. This does not yet make it a Wayland compositor or a complete desktop environment. Debian 13 Trixie is the initial Linux validation target; Debian Live `live-build` remains a candidate for a separate future image build.
 
-See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTOTYPE.md), [Roadmap](docs/ROADMAP.md) and [Codex instructions](AGENTS.md).
+For Linux dependencies, a repeatable build and the KDE first-start path, see [Linux development and first start](docs/LINUX-FIRST-BOOT.md).
+
+See [Architecture](docs/ARCHITECTURE.md), [Linux first start](docs/LINUX-FIRST-BOOT.md), [Desktop prototype](docs/DESKTOP-PROTOTYPE.md), [Roadmap](docs/ROADMAP.md) and [Codex instructions](AGENTS.md).
 
 ## Repository layout
 
 ```text
 .
-├── .github/workflows/windows-qt.yml
+├── .github/workflows/
+│   ├── linux-debian.yml
+│   └── windows-qt.yml
 ├── AGENTS.md
 ├── .gitignore
 ├── CMakeLists.txt
@@ -42,8 +47,13 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 │   ├── ARCHITECTURE.md
 │   ├── DESKTOP-PROTOTYPE.md
 │   ├── DECISIONS.md
+│   ├── LINUX-FIRST-BOOT.md
 │   └── ROADMAP.md
+├── packaging/aeris-shell.desktop
 ├── README.md
+├── scripts/
+│   ├── build-linux.sh
+│   └── run-aeris-shell.sh
 ├── qml/
 │   ├── Main.qml
 │   └── pages/
@@ -68,7 +78,10 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 - [x] Build, check interactions and confirm startup on Windows CI
 - [x] Add navigable shell views with explicitly local Files, Browser, Store and Terminal previews
 - [x] Pass Windows Qt CI build, startup smoke check and 12 Qt Quick interaction checks ([run 47876398086](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47876398086))
+- [x] Add Debian Trixie Linux build/test workflow and KDE app launch entry
+- [x] Set Debian 13 Trixie with KDE Plasma/KWin as the initial Linux validation target
 - [ ] Build and validate the desktop prototype on a local development machine
+- [ ] Visually validate AERIS as a Wayland client in a Debian 13 KDE Plasma VM
 - [ ] Select and validate the distribution base and image-building workflow
 - [ ] Create a reproducible bootable ISO
 - [ ] Test boot and installation in a virtual machine
