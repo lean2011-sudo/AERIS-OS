@@ -21,11 +21,36 @@ ApplicationWindow {
     property bool wifiEnabled: true
     property bool bluetoothEnabled: true
     property bool nightLightEnabled: false
+    property var currentTime: new Date()
+    property var appCatalog: [
+        { name: "Files", glyph: "▣", color: "#78a9e8" },
+        { name: "Browser", glyph: "◉", color: "#8db9dc" },
+        { name: "Settings", glyph: "⚙", color: "#a8b4ce" },
+        { name: "Terminal", glyph: ">_", color: "#8f9cf0" },
+        { name: "Store", glyph: "◇", color: "#c5a5ef" },
+        { name: "About", glyph: "✦", color: "#a9c5ff" }
+    ]
+
+    function showLauncher() {
+        launcherOpen = !launcherOpen
+        if (launcherOpen) {
+            appSearch.text = ""
+            appSearch.forceActiveFocus()
+        }
+    }
 
     function openPage(pageName) {
         activePage = pageName
         launcherOpen = false
         settingsOpen = pageName === "Settings"
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: root.currentTime = new Date()
     }
 
     Rectangle {
@@ -116,7 +141,7 @@ ApplicationWindow {
 
                 Text {
                     anchors.centerIn: parent
-                    text: Qt.formatDateTime(new Date(), "ddd, d MMM  •  hh:mm")
+                    text: Qt.formatDateTime(root.currentTime, "ddd, d MMM  •  hh:mm")
                     color: "#f2f5fc"
                     font.pixelSize: 11
                 }
@@ -172,8 +197,8 @@ ApplicationWindow {
                     anchors.margins: 16
                     spacing: 7
                     Text { text: "TODAY"; color: "#8fa4c5"; font.pixelSize: 10; font.letterSpacing: 1.4 }
-                    Text { text: Qt.formatDate(new Date(), "dddd"); color: "#f3f6ff"; font.pixelSize: 20; font.weight: Font.Medium }
-                    Text { text: Qt.formatDate(new Date(), "d MMMM yyyy"); color: "#aebbd1"; font.pixelSize: 11 }
+                    Text { text: Qt.formatDate(root.currentTime, "dddd"); color: "#f3f6ff"; font.pixelSize: 20; font.weight: Font.Medium }
+                    Text { text: Qt.formatDate(root.currentTime, "d MMMM yyyy"); color: "#aebbd1"; font.pixelSize: 11 }
                 }
             }
 
@@ -235,7 +260,7 @@ ApplicationWindow {
                     spacing: 10
                     Button {
                         text: "Explore apps  →"
-                        onClicked: root.launcherOpen = true
+                        onClicked: root.showLauncher()
                         background: Rectangle { radius: 10; color: "#dce7ff" }
                         contentItem: Text { text: parent.text; color: "#17243d"; font.pixelSize: 12; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
@@ -283,14 +308,9 @@ ApplicationWindow {
                     columnSpacing: 12
 
                     Repeater {
-                        model: [
-                            { name: "Files", glyph: "▣", color: "#78a9e8" },
-                            { name: "Browser", glyph: "◉", color: "#8db9dc" },
-                            { name: "Settings", glyph: "⚙", color: "#a8b4ce" },
-                            { name: "Terminal", glyph: ">_", color: "#8f9cf0" },
-                            { name: "Store", glyph: "◇", color: "#c5a5ef" },
-                            { name: "About", glyph: "✦", color: "#a9c5ff" }
-                        ]
+                        model: root.appCatalog.filter(function(app) {
+                        return app.name.toLowerCase().indexOf(appSearch.text.trim().toLowerCase()) !== -1
+                    })
 
                         delegate: Rectangle {
                             Layout.fillWidth: true
@@ -310,6 +330,16 @@ ApplicationWindow {
                             }
                         }
                     }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.appCatalog.filter(function(app) {
+                        return app.name.toLowerCase().indexOf(appSearch.text.trim().toLowerCase()) !== -1
+                    }).length === 0
+                    text: "No applications found"
+                    color: "#9eacc4"
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
                 }
                 Button {
                     Layout.alignment: Qt.AlignRight
@@ -467,7 +497,7 @@ ApplicationWindow {
                 Text { anchors.centerIn: parent; text: "⌘"; color: "#e4ecff"; font.pixelSize: 23 }
                 ToolTip.visible: launcherMouse.containsMouse
                 ToolTip.text: "App launcher"
-                MouseArea { id: launcherMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.launcherOpen = !root.launcherOpen }
+                MouseArea { id: launcherMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.showLauncher() }
             }
         }
     }
@@ -498,6 +528,6 @@ ApplicationWindow {
         }
     }
 
-    Shortcut { sequence: "Meta+Space"; onActivated: root.launcherOpen = !root.launcherOpen }
+    Shortcut { sequence: "Meta+Space"; onActivated: root.showLauncher() }
     Shortcut { sequence: "Escape"; onActivated: { root.launcherOpen = false; root.quickPanelOpen = false; root.settingsOpen = false } }
 }
