@@ -35,7 +35,7 @@ git status
 If the repository already exists locally:
 
 ```powershell
-cd D:\Projekte\AERIS-OS
+cd "D:\Projekte\AERIS OS"
 git fetch origin
 git switch codex/kde-wayland-validation
 git pull
