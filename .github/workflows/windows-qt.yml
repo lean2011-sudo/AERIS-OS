@@ -106,6 +106,7 @@ jobs:
               bash -n scripts/build-linux.sh
               bash -n scripts/run-aeris-shell.sh
               bash -n scripts/check-linux-startup.sh
+              bash -n scripts/inspect-kde-session.sh
               bash scripts/build-linux.sh
               desktop-file-validate packaging/aeris-shell.desktop
               cmake --install build --prefix "$PWD/build/stage"
