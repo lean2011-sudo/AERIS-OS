@@ -14,7 +14,7 @@ ApplicationWindow {
     visible: true
     visibility: Window.Windowed
     title: "AERIS Desktop"
-    color: "#090d18"
+    color: "transparent"
 
     property string activePage: "Home"
     property bool launcherOpen: false
@@ -160,9 +160,9 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#111827" }
-            GradientStop { position: 0.46; color: "#101522" }
-            GradientStop { position: 1.0; color: "#090d16" }
+            GradientStop { position: 0.0; color: "#d9111827" }
+            GradientStop { position: 0.46; color: "#d9101522" }
+            GradientStop { position: 1.0; color: "#d9090d16" }
         }
     }
 
@@ -236,11 +236,14 @@ ApplicationWindow {
                 }
             }
 
-            Text {
-                text: root.activePage
-                color: "#e5eaf3"
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
+            RowLayout {
+                spacing: 15
+                Text { text: root.activePage; color: "#f5f7fb"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { text: "File"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "Edit"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "View"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "Window"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "Help"; color: "#d5dce8"; font.pixelSize: 11 }
             }
 
             Item { Layout.fillWidth: true }
