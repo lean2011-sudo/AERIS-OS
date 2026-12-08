@@ -76,8 +76,10 @@ See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTO
 - [x] Pass Debian Trixie CI build, two offscreen CTests and staged startup check ([run 47906108121](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47906108121))
 - [x] Add read-only KDE session diagnostics and a visible Wayland VM test procedure
 - [x] Add a Windows PC hand-off guide
-- [x] Pass Windows and Debian CI for the KDE validation preparation ([run 48030089503](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48030089503))
-- [ ] Review and integrate the open Linux foundation and KDE validation pull requests
+- [x] Merge the Debian Linux foundation and KDE first-start path into `main` (PR #2)
+- [x] Pass Windows CI on the updated `main` branch ([run 48034769090](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48034769090))
+- [x] Prepare the KDE/Wayland validation procedure and diagnostics (PR #3; previous Windows and Debian checks passed in [run 48032281300](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48032281300))
+- [ ] Review and integrate PR #3 after fresh CI on its updated `main` base
 - [ ] Build and validate the desktop prototype on a local development machine
 - [ ] Visually validate AERIS as a Wayland client in a Debian 13 KDE Plasma VM
 - [ ] Select and validate the distribution base and image-building workflow
