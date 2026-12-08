@@ -6,363 +6,324 @@ Item {
     id: page
     objectName: "homePage"
     property date currentTime: new Date()
+    property string searchQuery: ""
+    property string selectedCategory: "All apps"
     signal navigateRequested(string pageName)
 
-    readonly property color primaryText: "#f5f6fa"
-    readonly property color secondaryText: "#b8bfce"
-    readonly property color glass: "#b91b2230"
-    readonly property color glassStrong: "#df171e2b"
+    readonly property var catalog: [
+        { name: "Files", glyph: "▣", detail: "Browse your files", category: "Productivity", tint: "#b9dcff", base: "#3979b9" },
+        { name: "Browser", glyph: "◉", detail: "Explore the web", category: "Productivity", tint: "#b8f1e8", base: "#278b8a" },
+        { name: "Settings", glyph: "⚙", detail: "Personalize AERIS", category: "Productivity", tint: "#edf1f8", base: "#65748e" },
+        { name: "Terminal", glyph: ">_", detail: "Command line preview", category: "Development", tint: "#d4dcff", base: "#485b9b" },
+        { name: "Store", glyph: "A", detail: "Discover applications", category: "Productivity", tint: "#e5d0ff", base: "#7957a8" },
+        { name: "About", glyph: "✦", detail: "About this system", category: "Development", tint: "#e0eaff", base: "#526f9f" }
+    ]
+
+    function filteredApps() {
+        const query = searchQuery.trim().toLocaleLowerCase()
+        return catalog.filter(function(app) {
+            const matchesQuery = !query || app.name.toLocaleLowerCase().indexOf(query) !== -1
+                || app.detail.toLocaleLowerCase().indexOf(query) !== -1
+            const matchesCategory = selectedCategory === "All apps" || app.category === selectedCategory
+            return matchesQuery && matchesCategory
+        })
+    }
 
     Rectangle {
         anchors.fill: parent
         color: "transparent"
     }
 
-    ScrollView {
+    // Deep blue, luminous wallpaper inspired by the reference video.
+    Rectangle {
         anchors.fill: parent
-        clip: true
-        contentWidth: availableWidth
-        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        z: -2
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#071b52" }
+            GradientStop { position: 0.48; color: "#073b9d" }
+            GradientStop { position: 1.0; color: "#061a4b" }
+        }
+        opacity: 0.46
+    }
+    Rectangle {
+        width: Math.min(parent.width * 0.78, 760)
+        height: width
+        radius: width / 2
+        x: parent.width * 0.27
+        y: -parent.height * 0.53
+        opacity: 0.44
+        z: -1
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#3d8cff" }
+            GradientStop { position: 0.38; color: "#1258d9" }
+            GradientStop { position: 0.78; color: "#073b9d" }
+            GradientStop { position: 1.0; color: "#073b9d00" }
+        }
+    }
+    Rectangle {
+        width: Math.min(parent.width * 0.68, 640)
+        height: width
+        radius: width / 2
+        x: -parent.width * 0.26
+        y: parent.height * 0.22
+        opacity: 0.30
+        z: -1
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#24baff" }
+            GradientStop { position: 0.52; color: "#1268ed" }
+            GradientStop { position: 1.0; color: "#1268ed00" }
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 30
+        anchors.rightMargin: 30
+        anchors.topMargin: 18
+        anchors.bottomMargin: 12
+        spacing: 14
+
+        RowLayout {
+            Layout.fillWidth: true
+            Text {
+                text: "AERIS"
+                color: "#f7faff"
+                font.pixelSize: 12
+                font.weight: Font.Bold
+                font.letterSpacing: 2.4
+            }
+            Text {
+                text: " / "
+                color: "#a9c7f5"
+                font.pixelSize: 12
+            }
+            Text {
+                text: "Home"
+                color: "#dceaff"
+                font.pixelSize: 12
+            }
+            Item { Layout.fillWidth: true }
+            Text {
+                text: Qt.formatDateTime(page.currentTime, "dddd, d MMMM")
+                color: "#c5d8f6"
+                font.pixelSize: 11
+            }
+        }
 
         ColumnLayout {
-            width: parent.width
-            spacing: 20
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            spacing: 6
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: "Your space."
+                color: "#ffffff"
+                font.pixelSize: 31
+                font.weight: Font.Light
+                font.letterSpacing: -0.8
+            }
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: "Everything you need, beautifully within reach."
+                color: "#c9ddfa"
+                font.pixelSize: 11
+            }
+        }
 
+        Rectangle {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            Layout.maximumWidth: 610
+            Layout.preferredHeight: 48
+            radius: 15
+            color: "#b51b3767"
+            border.color: "#8ac5ffff"
             RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 12
-                ColumnLayout {
-                    spacing: 3
-                    Text {
-                        text: Qt.formatDate(page.currentTime, "dddd")
-                        color: "#b7c1d2"
-                        font.pixelSize: 14
-                        font.weight: Font.Medium
-                    }
-                    Text {
-                        text: Qt.formatDate(page.currentTime, "d MMMM")
-                        color: page.primaryText
-                        font.pixelSize: 34
-                        font.weight: Font.Light
-                        font.letterSpacing: -1.0
-                    }
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 14
+                spacing: 10
+                Text { text: "⌕"; color: "#dcecff"; font.pixelSize: 24 }
+                TextField {
+                    id: homeSearch
+                    objectName: "homeAppSearch"
+                    Layout.fillWidth: true
+                    placeholderText: "Search apps and settings"
+                    text: page.searchQuery
+                    onTextEdited: page.searchQuery = text
+                    color: "#ffffff"
+                    placeholderTextColor: "#b6ccef"
+                    font.pixelSize: 13
+                    background: Item {}
+                    Keys.onEscapePressed: { text = ""; page.searchQuery = "" }
                 }
-                Item { Layout.fillWidth: true }
-                Column {
-                    spacing: 3
+                Text { text: "⌘  K"; color: "#b6ccef"; font.pixelSize: 10 }
+            }
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: ["All apps", "Productivity", "Development", "Multimedia", "Games"]
+                delegate: Rectangle {
+                    property bool availableCategory: modelData === "All apps" || modelData === "Productivity" || modelData === "Development"
+                    radius: 13
+                    implicitWidth: categoryLabel.implicitWidth + 24
+                    implicitHeight: 28
+                    color: page.selectedCategory === modelData ? "#edf5ff" : "#562d69a0"
+                    border.color: page.selectedCategory === modelData ? "#ffffff" : "#4dffffff"
+                    opacity: availableCategory ? 1 : 0.65
                     Text {
-                        text: Qt.formatDateTime(page.currentTime, "hh:mm")
-                        color: page.primaryText
-                        font.pixelSize: 27
-                        font.weight: Font.Light
-                        horizontalAlignment: Text.AlignRight
+                        id: categoryLabel
+                        anchors.centerIn: parent
+                        text: modelData
+                        color: page.selectedCategory === modelData ? "#153b70" : "#e2efff"
+                        font.pixelSize: 10
+                        font.weight: page.selectedCategory === modelData ? Font.DemiBold : Font.Normal
                     }
-                    Text {
-                        text: "AERIS WORKSPACE"
-                        color: "#9daac0"
-                        font.pixelSize: 9
-                        font.letterSpacing: 1.8
-                        horizontalAlignment: Text.AlignRight
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: availableCategory
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: page.selectedCategory = modelData
+                    }
+                    ToolTip.visible: categoryMouse.containsMouse && !availableCategory
+                    ToolTip.text: "Category coming later"
+                    MouseArea {
+                        id: categoryMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !availableCategory
                     }
                 }
             }
+        }
 
-            // Large welcome panel with the quiet, layered look of macOS widgets.
+        GridLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            Layout.maximumWidth: 720
+            columns: width >= 650 ? 3 : 2
+            rowSpacing: 14
+            columnSpacing: 14
+
+            Repeater {
+                id: homeApps
+                model: page.filteredApps()
+                delegate: Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 112
+                    radius: 19
+                    color: appMouse.containsMouse ? "#c52c5e9d" : "#9b102b60"
+                    border.color: appMouse.containsMouse ? "#b4dcffff" : "#4cffffff"
+                    Behavior on color { ColorAnimation { duration: 130 } }
+                    Behavior on border.color { ColorAnimation { duration: 130 } }
+                    scale: appMouse.containsMouse ? 1.025 : 1
+                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        spacing: 8
+                        Rectangle {
+                            Layout.alignment: Qt.AlignHCenter
+                            width: 48
+                            height: 48
+                            radius: 15
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: Qt.lighter(modelData.base, 1.38) }
+                                GradientStop { position: 1; color: modelData.base }
+                            }
+                            border.color: "#75ffffff"
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.glyph
+                                color: modelData.tint
+                                font.pixelSize: 24
+                                font.weight: Font.Medium
+                            }
+                        }
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: modelData.name
+                            color: "#ffffff"
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: modelData.detail
+                            color: "#c5d8f4"
+                            font.pixelSize: 9
+                        }
+                    }
+                    MouseArea {
+                        id: appMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.navigateRequested(modelData.name)
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Open " + modelData.name
+                }
+            }
+        }
+
+        Text {
+            visible: page.filteredApps().length === 0
+            Layout.fillWidth: true
+            text: "No apps found. Try another search."
+            color: "#e4efff"
+            font.pixelSize: 12
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Item { Layout.fillHeight: true; Layout.minimumHeight: 2 }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 178
-                radius: 25
-                clip: true
-                color: "#a91a2639"
+                Layout.preferredHeight: 92
+                radius: 17
+                color: "#8f102b60"
                 border.color: "#42ffffff"
-
-                Rectangle {
-                    width: 420; height: 420; radius: 210
-                    x: parent.width - 360; y: -205
-                    opacity: 0.42
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: "#729bd6" }
-                        GradientStop { position: 0.65; color: "#5c72bd" }
-                        GradientStop { position: 1; color: "#5c72bd00" }
-                    }
-                }
-                Rectangle {
-                    width: 250; height: 250; radius: 125
-                    x: parent.width - 510; y: 25
-                    opacity: 0.26
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: "#a28bd5" }
-                        GradientStop { position: 1; color: "#a28bd500" }
-                    }
-                }
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 28
-                    spacing: 20
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 9
-                        Text {
-                            text: "Welcome to AERIS."
-                            color: "#fbfcff"
-                            font.pixelSize: 29
-                            font.weight: Font.Light
-                            font.letterSpacing: -0.8
-                        }
-                        Text {
-                            text: "A thoughtful desktop. Your space, your pace."
-                            color: "#c5cede"
-                            font.pixelSize: 12
-                            wrapMode: Text.WordWrap
-                            Layout.fillWidth: true
-                        }
-                        Row {
-                            spacing: 9
-                            Rectangle {
-                                radius: 9
-                                color: "#e7edf8"
-                                implicitWidth: openFilesLabel.implicitWidth + 26
-                                implicitHeight: 32
-                                Text {
-                                    id: openFilesLabel
-                                    anchors.centerIn: parent
-                                    text: "Open Files  ↗"
-                                    color: "#26364f"
-                                    font.pixelSize: 11
-                                    font.weight: Font.DemiBold
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: page.navigateRequested("Files")
-                                }
-                            }
-                            Rectangle {
-                                radius: 9
-                                color: "#28ffffff"
-                                border.color: "#35ffffff"
-                                implicitWidth: settingsLabel.implicitWidth + 26
-                                implicitHeight: 32
-                                Text {
-                                    id: settingsLabel
-                                    anchors.centerIn: parent
-                                    text: "Personalize"
-                                    color: "#f3f5fa"
-                                    font.pixelSize: 11
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: page.navigateRequested("Settings")
-                                }
-                            }
-                        }
-                    }
+                    anchors.margins: 15
+                    spacing: 12
                     Rectangle {
-                        Layout.preferredWidth: 116
-                        Layout.preferredHeight: 116
-                        radius: 27
-                        color: "#435d86"
-                        border.color: "#65ffffff"
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: "#718db7" }
-                            GradientStop { position: 1; color: "#344968" }
-                        }
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 3
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "✦"
-                                color: "#ffffff"
-                                font.pixelSize: 38
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "AERIS"
-                                color: "#f6f8fc"
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                                font.letterSpacing: 2
-                            }
-                        }
+                        width: 42; height: 42; radius: 13
+                        color: "#3767a5"
+                        Text { anchors.centerIn: parent; text: "☼"; color: "#fff2c2"; font.pixelSize: 25 }
                     }
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 14
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 132
-                    radius: 20
-                    color: page.glass
-                    border.color: "#35ffffff"
                     ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 17
-                        spacing: 7
-                        Text { text: "QUICK ACCESS"; color: "#a8b5c9"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.5 }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 12
-                            Repeater {
-                                model: [
-                                    { name: "Files", glyph: "▣", tint: "#9dc9f7" },
-                                    { name: "Browser", glyph: "◉", tint: "#a9e3df" },
-                                    { name: "Store", glyph: "A", tint: "#dfc5ff" },
-                                    { name: "Settings", glyph: "⚙", tint: "#d5dce9" }
-                                ]
-                                delegate: Item {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 76
-                                    Column {
-                                        anchors.centerIn: parent
-                                        spacing: 7
-                                        Rectangle {
-                                            width: 42; height: 42; radius: 13
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            color: "#34435c"
-                                            border.color: "#35ffffff"
-                                            Text {
-                                                anchors.centerIn: parent
-                                                text: modelData.glyph
-                                                color: modelData.tint
-                                                font.pixelSize: 21
-                                            }
-                                        }
-                                        Text {
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            text: modelData.name
-                                            color: "#dce3ee"
-                                            font.pixelSize: 10
-                                        }
-                                    }
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: page.navigateRequested(modelData.name)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.preferredWidth: 205
-                    Layout.preferredHeight: 132
-                    radius: 20
-                    color: page.glass
-                    border.color: "#35ffffff"
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 17
-                        spacing: 6
-                        Text { text: "TODAY"; color: "#a8b5c9"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.5 }
-                        Text {
-                            text: Qt.formatDate(page.currentTime, "d")
-                            color: "#f5f7fb"
-                            font.pixelSize: 37
-                            font.weight: Font.Light
-                        }
-                        Text {
-                            text: Qt.formatDate(page.currentTime, "MMMM yyyy")
-                            color: "#c0cada"
-                            font.pixelSize: 11
-                        }
-                    }
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    text: "YOUR APPS"
-                    color: "#b6c0d0"
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 1.6
-                }
-                Item { Layout.fillWidth: true }
-                Text {
-                    text: "Open an app"
-                    color: "#8f9db3"
-                    font.pixelSize: 10
-                }
-            }
-
-            GridLayout {
-                Layout.fillWidth: true
-                columns: width >= 980 ? 3 : width >= 620 ? 2 : 1
-                rowSpacing: 12
-                columnSpacing: 12
-                Repeater {
-                    model: [
-                        { name: "Files", glyph: "▣", detail: "Your folders and documents", tint: "#a9d2fa", base: "#426d9c" },
-                        { name: "Browser", glyph: "◉", detail: "Explore the web preview", tint: "#a8e3df", base: "#367e80" },
-                        { name: "Store", glyph: "A", detail: "Discover applications", tint: "#e3c9ff", base: "#76589e" },
-                        { name: "Terminal", glyph: ">_", detail: "Command-line preview", tint: "#d0d7ff", base: "#505b87" },
-                        { name: "Settings", glyph: "⚙", detail: "Make AERIS yours", tint: "#e1e6f0", base: "#59677f" },
-                        { name: "About", glyph: "✦", detail: "The AERIS project", tint: "#d6e4ff", base: "#536e9a" }
-                    ]
-                    delegate: Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 82
-                        radius: 17
-                        color: appMouse.containsMouse ? "#c52c3b53" : "#8f1b2537"
-                        border.color: appMouse.containsMouse ? "#65ffffff" : "#2bffffff"
-                        Behavior on color { ColorAnimation { duration: 130 } }
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 13
-                            spacing: 12
-                            Rectangle {
-                                Layout.preferredWidth: 48
-                                Layout.preferredHeight: 48
-                                radius: 14
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Qt.lighter(modelData.base, 1.28) }
-                                    GradientStop { position: 1; color: modelData.base }
-                                }
-                                border.color: "#55ffffff"
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: modelData.glyph
-                                    color: modelData.tint
-                                    font.pixelSize: 22
-                                }
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 4
-                                Text { text: modelData.name; color: "#f0f3f8"; font.pixelSize: 12; font.weight: Font.DemiBold }
-                                Text { text: modelData.detail; color: "#aebbd0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                            }
-                            Text { text: "›"; color: "#9eabc0"; font.pixelSize: 21 }
-                        }
-                        MouseArea {
-                            id: appMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: page.navigateRequested(modelData.name)
-                        }
-                        Accessible.role: Accessible.Button
-                        Accessible.name: "Open " + modelData.name
+                        spacing: 4
+                        Text { text: "Weather"; color: "#ffffff"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                        Text { text: "Weather service is not connected yet"; color: "#c5d8f4"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                     }
+                    Text { text: "›"; color: "#dceaff"; font.pixelSize: 22 }
                 }
             }
-
-            Text {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 12
-                text: "AERIS OS  •  A calmer desktop experience"
-                color: "#7f8da4"
-                font.pixelSize: 9
-                horizontalAlignment: Text.AlignHCenter
+            Rectangle {
+                Layout.preferredWidth: 190
+                Layout.preferredHeight: 92
+                radius: 17
+                color: "#8f102b60"
+                border.color: "#42ffffff"
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 4
+                    Text { text: "TODAY"; color: "#b9d4f7"; font.pixelSize: 9; font.letterSpacing: 1.2 }
+                    Text { text: Qt.formatDate(page.currentTime, "d MMMM"); color: "#ffffff"; font.pixelSize: 17; font.weight: Font.Light }
+                    Text { text: Qt.formatDate(page.currentTime, "yyyy"); color: "#c5d8f4"; font.pixelSize: 10 }
+                }
             }
         }
     }
