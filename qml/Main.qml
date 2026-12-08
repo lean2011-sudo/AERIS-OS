@@ -26,6 +26,7 @@ ApplicationWindow {
     property string pageBeforeSettings: "Home"
     property string settingsCategory: "Appearance"
     property string selectedTheme: "Midnight"
+    property string selectedLockScreen: "Classic"
     property string appQuery: ""
     property date currentTime: new Date()
     property var availablePages: ["Home", "Files", "Browser", "Store", "Terminal", "About"]
@@ -470,7 +471,7 @@ ApplicationWindow {
                             spacing: 14
                             Repeater {
                                 id: settingsCategories
-                                model: ["General", "Appearance", "Desktop & Dock", "Display", "Network", "Sound", "Keyboard", "Bluetooth", "About"]
+                                model: ["General", "Appearance", "Lock Screen", "Desktop & Dock", "Display", "Network", "Sound", "Keyboard", "Bluetooth", "About"]
                                 delegate: Rectangle {
                                     property string categoryName: modelData
                                     objectName: "settingsCategory-" + modelData
@@ -512,8 +513,10 @@ ApplicationWindow {
                             Text { text: root.settingsCategory; color: "#f2f5ff"; font.pixelSize: 20 }
                             Text {
                                 text: root.settingsCategory === "Appearance"
-                                    ? "Make AERIS feel like yours."
-                                    : root.settingsCategory + " preferences are a preview; system services are not connected yet."
+                                    ? "Choose the atmosphere of your AERIS desktop."
+                                    : root.settingsCategory === "Lock Screen"
+                                        ? "Create a calm, personal welcome when your device wakes."
+                                        : root.settingsCategory + " preferences are a preview; system services are not connected yet."
                                 color: "#9eacc4"
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
@@ -551,11 +554,108 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                            ColumnLayout {
+                                visible: root.settingsCategory === "Lock Screen"
+                                Layout.fillWidth: true
+                                spacing: 12
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 150
+                                    radius: 16
+                                    clip: true
+                                    gradient: Gradient {
+                                        GradientStop { position: 0; color: "#0a3b91" }
+                                        GradientStop { position: 0.55; color: "#1267d8" }
+                                        GradientStop { position: 1; color: "#061b55" }
+                                    }
+                                    Rectangle {
+                                        width: 220; height: 220; radius: 110
+                                        x: parent.width - 170; y: -90
+                                        opacity: 0.55
+                                        gradient: Gradient {
+                                            GradientStop { position: 0; color: "#a7d8ff" }
+                                            GradientStop { position: 1; color: "#a7d8ff00" }
+                                        }
+                                    }
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 5
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: Qt.formatDate(root.currentTime, "dddd, d MMMM")
+                                            color: "#d7eaff"
+                                            font.pixelSize: 11
+                                        }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: root.selectedLockScreen === "Words"
+                                                ? Qt.formatDateTime(root.currentTime, "hh:mm").replace(":", "  ")
+                                                : Qt.formatDateTime(root.currentTime, "hh:mm")
+                                            color: "#ffffff"
+                                            font.pixelSize: root.selectedLockScreen === "Stacked" ? 37 : 43
+                                            font.weight: Font.Light
+                                            font.letterSpacing: root.selectedLockScreen === "Stacked" ? 4 : -1
+                                        }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: "AERIS  •  LOCK SCREEN PREVIEW"
+                                            color: "#c5dcf8"
+                                            font.pixelSize: 8
+                                            font.letterSpacing: 1.4
+                                        }
+                                    }
+                                }
+                                Text { text: "LAYOUT & TYPOGRAPHY"; color: "#9eacc4"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.2 }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Repeater {
+                                        model: ["Classic", "Stacked", "Words"]
+                                        delegate: Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 66
+                                            radius: 11
+                                            color: root.selectedLockScreen === modelData ? "#315a91" : "#263550"
+                                            border.color: root.selectedLockScreen === modelData ? "#a8d4ff" : "#3bffffff"
+                                            Column {
+                                                anchors.centerIn: parent
+                                                spacing: 4
+                                                Text {
+                                                    anchors.horizontalCenter: parent.horizontalCenter
+                                                    text: modelData === "Words" ? "twelve" : modelData === "Stacked" ? "12\n00" : "12:00"
+                                                    color: "#ffffff"
+                                                    font.pixelSize: modelData === "Stacked" ? 16 : 19
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                }
+                                                Text {
+                                                    anchors.horizontalCenter: parent.horizontalCenter
+                                                    text: modelData
+                                                    color: "#c6d6ec"
+                                                    font.pixelSize: 9
+                                                }
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                onClicked: root.selectedLockScreen = modelData
+                                            }
+                                        }
+                                    }
+                                }
+                                Text {
+                                    text: "This changes the AERIS preview only. Native login-screen integration will be added with the desktop session."
+                                    color: "#7f8da7"
+                                    font.pixelSize: 10
+                                    wrapMode: Text.WordWrap
+                                    Layout.fillWidth: true
+                                }
+                            }
                             Item { Layout.fillHeight: true }
                             Text {
                                 text: root.settingsCategory === "Appearance"
                                     ? "Selected preview: " + root.selectedTheme + ". System-wide appearance integration is not connected yet."
-                                    : "More settings will arrive as system services are implemented."
+                                    : root.settingsCategory === "Lock Screen"
+                                        ? "Selected layout: " + root.selectedLockScreen + ". Native lock-screen integration is not connected yet."
+                                        : "More settings will arrive as system services are implemented."
                                 color: "#7f8da7"
                                 font.pixelSize: 11
                                 wrapMode: Text.WordWrap
