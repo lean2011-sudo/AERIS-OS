@@ -13,7 +13,7 @@ ApplicationWindow {
     minimumHeight: 560
     visible: true
     visibility: Window.Windowed
-    title: "AERIS Desktop"
+    title: "AERIS"
     color: "transparent"
 
     property string activePage: "Home"
@@ -203,16 +203,16 @@ ApplicationWindow {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 38
-        color: "#d9161d2b"
+        height: 34
+        color: "#e610141d"
         border.color: "#24ffffff"
         border.width: 1
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 24
-            anchors.rightMargin: 20
-            spacing: 20
+            anchors.leftMargin: 22
+            anchors.rightMargin: 18
+            spacing: 18
 
             Text {
                 text: "✦"
@@ -470,7 +470,7 @@ ApplicationWindow {
                             spacing: 14
                             Repeater {
                                 id: settingsCategories
-                                model: ["Appearance", "Display", "Network", "Sound", "Bluetooth", "About"]
+                                model: ["General", "Appearance", "Desktop & Dock", "Display", "Network", "Sound", "Keyboard", "Bluetooth", "About"]
                                 delegate: Rectangle {
                                     property string categoryName: modelData
                                     objectName: "settingsCategory-" + modelData
@@ -574,10 +574,10 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 16
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(650, parent.width - 36)
-        height: 82
-        radius: 25
-        color: "#cc202938"
+        width: Math.min(610, parent.width - 36)
+        height: 76
+        radius: 23
+        color: "#d91b2230"
         border.color: "#55ffffff"
         border.width: 1
 
@@ -615,9 +615,9 @@ ApplicationWindow {
                     Accessible.name: "Open " + modelData.name
                     Keys.onReturnPressed: root.openPage(pageName)
                     Keys.onSpacePressed: root.openPage(pageName)
-                    Layout.preferredWidth: 54
-                    Layout.preferredHeight: 54
-                    radius: 15
+                    Layout.preferredWidth: 50
+                    Layout.preferredHeight: 50
+                    radius: 14
                     color: "transparent"
                     scale: mouse.containsMouse ? 1.18 : 1
                     transformOrigin: Item.Bottom
@@ -625,8 +625,8 @@ ApplicationWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        anchors.margins: 2
-                        radius: 13
+                        anchors.margins: 1
+                        radius: 12
                         gradient: Gradient {
                             GradientStop { position: 0.0; color: Qt.lighter(modelData.base, 1.32) }
                             GradientStop { position: 1.0; color: modelData.base }
