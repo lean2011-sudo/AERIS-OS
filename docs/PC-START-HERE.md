@@ -27,8 +27,8 @@ Open PowerShell. Choose the folder where you keep projects, then run:
 
 ```powershell
 cd D:\Projekte
-git clone --branch codex/kde-wayland-validation https://github.com/lean2011-sudo/AERIS-OS.git
-cd AERIS-OS
+git clone --branch codex/kde-wayland-validation https://github.com/lean2011-sudo/AERIS-OS.git "AERIS OS"
+cd "AERIS OS"
 git status
 ```
 
