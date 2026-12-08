@@ -29,22 +29,31 @@ This roadmap describes milestones, not promises or completed features.
 - [ ] Notifications, audio, network and power integration
 - [ ] Accessibility and localization
 
-## Phase 3 — Distribution
+## Phase 3 — Linux foundation and first boot
 
-- [ ] Reproducible Debian-based live image
-- [ ] Branding, boot menu and installer
+- [x] Target Debian 13 Trixie for the initial Linux build path
+- [x] Add a Debian Qt build/test workflow while retaining Windows CI
+- [x] Add scripts for repeatable Linux build/test and graphical-session launch
+- [x] Add a KDE application launcher entry for the installed app
+- [ ] Build and visually validate in a Debian 13 KDE Plasma Wayland VM
+- [ ] Implement and test one real desktop-service integration at a time
+- [ ] Evaluate a dedicated AERIS login session while retaining KWin
+
+## Phase 4 — Distribution image
+
+- [ ] Reproducible Debian Live `live-build` configuration
 - [ ] Package selection and update strategy
-- [ ] First-boot experience
-- [ ] VM installation and upgrade testing
+- [ ] Bootable image generation and checksums
+- [ ] Boot, shutdown and installer testing in a disposable VM
 
-## Phase 4 — Applications and compatibility
+## Phase 5 — Applications and compatibility
 
 - [x] Application catalog preview
 - [ ] Native package integration
 - [ ] Evaluate Flatpak
 - [ ] Optional Wine integration with clear compatibility notes
 
-## Phase 5 — Alpha and release engineering
+## Phase 6 — Alpha and release engineering
 
 - [ ] Automated build checks
 - [ ] VM test matrix

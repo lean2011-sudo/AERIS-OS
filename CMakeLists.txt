@@ -12,6 +12,12 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
+# Qt 6.8+ needs a qmldir in each QML subdirectory so its implicit imports
+# resolve to this module. Keep compatibility with the project's Qt 6.5 minimum.
+if(QT_KNOWN_POLICY_QTP0004)
+    qt_policy(SET QTP0004 NEW)
+endif()
+
 qt_add_executable(aeris-shell
     src/main.cpp
 )
@@ -39,6 +45,12 @@ install(TARGETS aeris-shell
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(UNIX AND NOT APPLE)
+    install(FILES packaging/aeris-shell.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+    )
+endif()
 
 if(BUILD_TESTING)
     find_package(Qt6 6.5 REQUIRED COMPONENTS QuickTest)
@@ -69,4 +81,16 @@ if(BUILD_TESTING)
     set_tests_properties(aeris-shell-quicktests PROPERTIES
         ENVIRONMENT "QT_QUICK_BACKEND=software"
     )
+
+    if(UNIX AND NOT APPLE)
+        add_test(NAME aeris-shell-startup
+            COMMAND bash
+                "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-linux-startup.sh"
+                "$<TARGET_FILE:aeris-shell>"
+        )
+        set_tests_properties(aeris-shell-startup PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+            TIMEOUT 15
+        )
+    endif()
 endif()

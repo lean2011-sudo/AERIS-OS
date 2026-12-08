@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, codex/linux-first-boot]
   workflow_dispatch:
 
 permissions:
@@ -80,3 +80,37 @@ jobs:
           if ($testExitCode -ne 0) {
             exit $testExitCode
           }
+
+  linux-debian:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Build and verify inside Debian Trixie
+        shell: bash
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            debian:trixie-slim \
+            bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential cmake ninja-build \
+                qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
+                qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+                qml6-module-qttest qt6-wayland \
+                libgl1-mesa-dri desktop-file-utils
+              bash -n scripts/build-linux.sh
+              bash -n scripts/run-aeris-shell.sh
+              bash -n scripts/check-linux-startup.sh
+              bash scripts/build-linux.sh
+              desktop-file-validate packaging/aeris-shell.desktop
+              cmake --install build --prefix "$PWD/build/stage"
+              test -x build/stage/bin/aeris-shell
+              test -f build/stage/share/applications/aeris-shell.desktop
+              QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+                bash scripts/check-linux-startup.sh build/stage/bin/aeris-shell
+            '
