@@ -8,18 +8,19 @@ This document is the hand-off point for continuing AERIS OS from a Windows PC.
 
 - Repository: https://github.com/lean2011-sudo/AERIS-OS
 - Main branch: `main`
-- PR #2: Debian Linux build and KDE first-start path — open.
+- PR #2: Debian Linux build and KDE first-start path — merged into `main`.
 - PR #3: KDE Plasma / Wayland visual validation preparation — open.
 - Development branch for the next work: `codex/kde-wayland-validation`.
-- PR #3 is stacked on PR #2. Keep that relationship in mind when reviewing or merging.
-- The latest automated run for PR #3 (run 48030089503) passed both jobs: Debian Trixie and Windows Qt.
+- PR #3 targets `main` directly; it is no longer stacked on PR #2.
+- PR #3 run 48032281300 passed Windows Qt and Debian Trixie checks before the base-branch update. Recheck CI after the retarget.
 - No visible KDE/Wayland VM test has been completed.
 - No ISO or installer exists yet.
 
 PR links:
 - https://github.com/lean2011-sudo/AERIS-OS/pull/2
 - https://github.com/lean2011-sudo/AERIS-OS/pull/3
-- https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48030089503
+- https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48032281300
+- https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48034769090
 
 ## 1. Get the project on Windows
 
@@ -60,16 +61,16 @@ Before making changes:
 4. Run `git status` and make sure there are no uncommitted changes.
 5. Read `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, and `docs/KDE-WAYLAND-TEST.md`.
 
-The current automated CI run passed, but the CI desktop launch uses the offscreen platform. It is not a visible Plasma rendering test.
+The latest `main` CI run (48034769090) passed. PR #3's previous CI run (48032281300) also passed before its base was retargeted; confirm a fresh PR run before merging. CI desktop launch uses the offscreen platform, not visible Plasma rendering.
 
 ## 3. What to do next
 
-### Immediate next step — integrate the stacked pull requests safely
+### Immediate next step — finish PR #3 review
 
-- Review PR #2 first. Merge it only after confirming its current diff and checks.
-- Then refresh PR #3 against the updated PR #2 / main history. If GitHub reports a branch conflict or outdated base, resolve it deliberately; do not force-push.
-- Review PR #3 and its CI again after the base is updated.
-- Keep the two PRs separate until their dependency is clear.
+- PR #2 has already been merged into `main` (merge commit `154cb6efaa6783acf7798df655d140ba733574fe`).
+- PR #3 now targets `main` directly and is reported mergeable by GitHub.
+- Review PR #3's six-file diff and confirm fresh Windows and Debian CI after the base update.
+- Do not merge PR #3 until its diff and checks are reviewed and the owner explicitly approves.
 
 ### Then — visible KDE Plasma / Wayland test
 
