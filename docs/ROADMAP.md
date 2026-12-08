@@ -35,6 +35,10 @@ This roadmap describes milestones, not promises or completed features.
 - [x] Add a Debian Qt build/test workflow while retaining Windows CI
 - [x] Add scripts for repeatable Linux build/test and graphical-session launch
 - [x] Add a KDE application launcher entry for the installed app
+- [x] Add read-only desktop-session diagnostics
+- [x] Document a safe Debian KDE Plasma / Wayland VM visual test procedure
+- [x] Document the Windows PC continuation workflow
+- [ ] Review and integrate the Linux foundation and KDE validation pull requests
 - [ ] Build and visually validate in a Debian 13 KDE Plasma Wayland VM
 - [ ] Implement and test one real desktop-service integration at a time
 - [ ] Evaluate a dedicated AERIS login session while retaining KWin
