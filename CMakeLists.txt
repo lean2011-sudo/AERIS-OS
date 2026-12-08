@@ -41,6 +41,17 @@ target_link_libraries(aeris-shell
         Qt6::QuickControls2
 )
 
+# KDE window effects are optional. When available, they provide native
+# compositor blur on supported KDE sessions; other platforms keep the
+# translucent QML fallback without an additional dependency.
+if(UNIX AND NOT APPLE)
+    find_package(KF6WindowSystem QUIET)
+    if(KF6WindowSystem_FOUND)
+        target_link_libraries(aeris-shell PRIVATE KF6::WindowSystem)
+        target_compile_definitions(aeris-shell PRIVATE AERIS_HAVE_KWINDOWSYSTEM=1)
+    endif()
+endif()
+
 install(TARGETS aeris-shell
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

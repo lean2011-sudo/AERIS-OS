@@ -4,7 +4,7 @@
 
 AERIS OS is an independent Linux distribution project focused on a polished, modern desktop that combines the visual clarity of macOS with the flexibility and productivity features associated with Windows.
 
-> **Project status:** Early development. AERIS OS has no bootable image or dedicated desktop session. The Qt Quick shell is an application intended to run under a regular Linux desktop session; a Debian CI workflow is configured for Linux build and offscreen checks. A visible KDE/Wayland VM check remains outstanding.
+> **Project status:** Early development. AERIS OS has no bootable image or dedicated desktop session. The Qt Quick shell is an application intended to run under a regular Linux desktop session. Windows and Debian automated build/startup checks pass; a visible KDE/Wayland VM check remains outstanding.
 
 ## Vision
 
@@ -28,9 +28,9 @@ AERIS OS is an independent Linux distribution project focused on a polished, mod
 
 The initial desktop UI prototype uses Qt 6 Quick / QML. Qt Quick provides reusable UI components and built-in animation support, making it a useful foundation for prototyping the AERIS visual language. This does not yet make it a Wayland compositor or a complete desktop environment. Debian 13 Trixie is the initial Linux validation target; Debian Live `live-build` remains a candidate for a separate future image build.
 
-For Linux dependencies, a repeatable build and the KDE first-start path, see [Linux development and first start](docs/LINUX-FIRST-BOOT.md).
+For Linux dependencies, a repeatable build and the KDE first-start path, see [Linux development and first start](docs/LINUX-FIRST-BOOT.md). For the next visible desktop test, see [KDE / Wayland validation](docs/KDE-WAYLAND-TEST.md). To continue from a Windows PC, start with [PC Start Here](docs/PC-START-HERE.md).
 
-See [Architecture](docs/ARCHITECTURE.md), [Linux first start](docs/LINUX-FIRST-BOOT.md), [Desktop prototype](docs/DESKTOP-PROTOTYPE.md), [Roadmap](docs/ROADMAP.md) and [Codex instructions](AGENTS.md).
+See [Architecture](docs/ARCHITECTURE.md), [Desktop prototype](docs/DESKTOP-PROTOTYPE.md), [Roadmap](docs/ROADMAP.md) and [Codex instructions](AGENTS.md).
 
 ## Repository layout
 
@@ -38,28 +38,25 @@ See [Architecture](docs/ARCHITECTURE.md), [Linux first start](docs/LINUX-FIRST-B
 .
 ├── .github/workflows/windows-qt.yml
 ├── AGENTS.md
-├── .gitignore
 ├── CMakeLists.txt
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DESKTOP-PROTOTYPE.md
 │   ├── DECISIONS.md
+│   ├── KDE-WAYLAND-TEST.md
 │   ├── LINUX-FIRST-BOOT.md
+│   ├── PC-START-HERE.md
 │   └── ROADMAP.md
 ├── packaging/aeris-shell.desktop
 ├── README.md
 ├── scripts/
 │   ├── build-linux.sh
+│   ├── check-linux-startup.sh
+│   ├── inspect-kde-session.sh
 │   └── run-aeris-shell.sh
 ├── qml/
 │   ├── Main.qml
 │   └── pages/
-│       ├── AboutPage.qml
-│       ├── BrowserPage.qml
-│       ├── FilesPage.qml
-│       ├── HomePage.qml
-│       ├── StorePage.qml
-│       └── TerminalPage.qml
 ├── src/main.cpp
 └── tests/
     ├── quicktest.cpp
@@ -77,7 +74,12 @@ See [Architecture](docs/ARCHITECTURE.md), [Linux first start](docs/LINUX-FIRST-B
 - [x] Pass Windows Qt CI build, startup smoke check and 12 Qt Quick interaction checks ([run 47876398086](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47876398086))
 - [x] Add Debian Trixie Linux build/test workflow and KDE app launch entry
 - [x] Pass Debian Trixie CI build, two offscreen CTests and staged startup check ([run 47906108121](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/47906108121))
-- [x] Set Debian 13 Trixie with KDE Plasma/KWin as the initial Linux validation target
+- [x] Add read-only KDE session diagnostics and a visible Wayland VM test procedure
+- [x] Add a Windows PC hand-off guide
+- [x] Merge the Debian Linux foundation and KDE first-start path into `main` (PR #2)
+- [x] Pass Windows CI on the updated `main` branch ([run 48034769090](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48034769090))
+- [x] Prepare the KDE/Wayland validation procedure and diagnostics (PR #3; previous Windows and Debian checks passed in [run 48032281300](https://github.com/lean2011-sudo/AERIS-OS/actions/runs/48032281300))
+- [ ] Review and integrate PR #3 after fresh CI on its updated `main` base
 - [ ] Build and validate the desktop prototype on a local development machine
 - [ ] Visually validate AERIS as a Wayland client in a Debian 13 KDE Plasma VM
 - [ ] Select and validate the distribution base and image-building workflow

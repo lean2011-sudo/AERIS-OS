@@ -13,8 +13,8 @@ ApplicationWindow {
     minimumHeight: 560
     visible: true
     visibility: Window.Windowed
-    title: "AERIS Desktop"
-    color: "#090d18"
+    title: "AERIS"
+    color: "transparent"
 
     property string activePage: "Home"
     property bool launcherOpen: false
@@ -26,6 +26,7 @@ ApplicationWindow {
     property string pageBeforeSettings: "Home"
     property string settingsCategory: "Appearance"
     property string selectedTheme: "Midnight"
+    property string selectedLockScreen: "Classic"
     property string appQuery: ""
     property date currentTime: new Date()
     property var availablePages: ["Home", "Files", "Browser", "Store", "Terminal", "About"]
@@ -156,63 +157,76 @@ ApplicationWindow {
         }
     }
 
+    // macOS-inspired desktop wallpaper: deep graphite with restrained aurora light.
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#101a30" }
-            GradientStop { position: 0.52; color: "#0a1020" }
-            GradientStop { position: 1.0; color: "#080c16" }
+            GradientStop { position: 0.0; color: "#d9111827" }
+            GradientStop { position: 0.46; color: "#d9101522" }
+            GradientStop { position: 1.0; color: "#d9090d16" }
         }
     }
 
     Rectangle {
-        width: 650
-        height: 650
-        radius: 325
-        x: parent.width * 0.48
-        y: parent.height * 0.08
+        width: 760; height: 760; radius: 380
+        x: parent.width * 0.42; y: -parent.height * 0.12
+        opacity: 0.22
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#4778b8" }
+            GradientStop { position: 0.48; color: "#31558d55" }
+            GradientStop { position: 1.0; color: "#31558d00" }
+        }
+    }
+
+    Rectangle {
+        width: 560; height: 560; radius: 280
+        x: -parent.width * 0.16; y: parent.height * 0.42
         opacity: 0.18
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#5379d9" }
-            GradientStop { position: 1.0; color: "#5379d900" }
+            GradientStop { position: 0.0; color: "#8061b7" }
+            GradientStop { position: 1.0; color: "#8061b700" }
         }
     }
 
     Rectangle {
-        width: 480
-        height: 480
-        radius: 240
-        x: -180
-        y: parent.height * 0.48
-        opacity: 0.13
+        width: 420; height: 420; radius: 210
+        x: parent.width * 0.72; y: parent.height * 0.58
+        opacity: 0.10
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#8c63d8" }
-            GradientStop { position: 1.0; color: "#8c63d800" }
+            GradientStop { position: 0.0; color: "#4b9eaa" }
+            GradientStop { position: 1.0; color: "#4b9eaa00" }
         }
     }
 
-    // Top system bar
+    // Translucent macOS-style menu bar.
     Rectangle {
         id: topBar
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 42
-        color: "#a0152035"
-        border.color: "#20ffffff"
+        height: 34
+        color: "#e610141d"
+        border.color: "#24ffffff"
         border.width: 1
 
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 22
-            anchors.rightMargin: 22
+            anchors.rightMargin: 18
             spacing: 18
 
             Text {
-                text: "✦  AERIS"
-                color: "#f4f6ff"
-                font.pixelSize: 14
+                text: "✦"
+                color: "#f5f7fb"
+                font.pixelSize: 16
                 font.weight: Font.DemiBold
+            }
+
+            Text {
+                text: "AERIS"
+                color: "#f5f7fb"
+                font.pixelSize: 13
+                font.weight: Font.Bold
                 objectName: "homeNavigationButton"
                 activeFocusOnTab: true
                 Keys.onReturnPressed: root.openPage("Home")
@@ -223,44 +237,57 @@ ApplicationWindow {
                 }
             }
 
-            Text {
-                text: root.activePage
-                color: "#aebbd2"
-                font.pixelSize: 12
+            RowLayout {
+                spacing: 15
+                Text { text: root.activePage; color: "#f5f7fb"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { text: "File"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "Edit"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "View"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "Window"; color: "#d5dce8"; font.pixelSize: 11 }
+                Text { text: "Help"; color: "#d5dce8"; font.pixelSize: 11 }
             }
 
             Item { Layout.fillWidth: true }
 
             Text {
-                text: "◉  " + (root.wifiEnabled ? "Connected" : "Offline")
-                color: "#b9c5d9"
+                text: "●"
+                color: root.wifiEnabled ? "#72d6a0" : "#8993a5"
+                font.pixelSize: 9
+            }
+
+            Text {
+                text: root.wifiEnabled ? "Connected" : "Offline"
+                color: "#d0d7e4"
                 font.pixelSize: 11
             }
 
             Text {
                 text: "◐  72%"
-                color: "#b9c5d9"
+                color: "#d0d7e4"
                 font.pixelSize: 11
             }
 
             Rectangle {
-                radius: 9
-                color: root.quickPanelOpen ? "#35445f" : "#18243a"
-                border.color: "#35ffffff"
-                Layout.preferredWidth: 112
+                radius: 7
+                color: root.quickPanelOpen ? "#354052" : "transparent"
+                Layout.preferredWidth: 154
                 Layout.preferredHeight: 28
 
                 Text {
                     objectName: "systemClockText"
                     anchors.centerIn: parent
                     text: Qt.formatDateTime(root.currentTime, "ddd, d MMM  •  hh:mm")
-                    color: "#f2f5fc"
+                    color: "#f5f7fb"
                     font.pixelSize: 11
+                    font.weight: Font.Medium
                 }
 
                 MouseArea {
                     objectName: "quickPanelToggle"
                     anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: parent.color = "#253247"
+                    onExited: if (!root.quickPanelOpen) parent.color = "transparent"
                     onClicked: root.toggleQuickPanel()
                 }
             }
@@ -273,7 +300,7 @@ ApplicationWindow {
         anchors.bottom: dock.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 24
+        anchors.margins: 30
         clip: true
 
         Loader {
@@ -444,7 +471,7 @@ ApplicationWindow {
                             spacing: 14
                             Repeater {
                                 id: settingsCategories
-                                model: ["Appearance", "Display", "Network", "Sound", "Bluetooth", "About"]
+                                model: ["General", "Appearance", "Lock Screen", "Desktop & Dock", "Display", "Network", "Sound", "Keyboard", "Bluetooth", "About"]
                                 delegate: Rectangle {
                                     property string categoryName: modelData
                                     objectName: "settingsCategory-" + modelData
@@ -486,8 +513,10 @@ ApplicationWindow {
                             Text { text: root.settingsCategory; color: "#f2f5ff"; font.pixelSize: 20 }
                             Text {
                                 text: root.settingsCategory === "Appearance"
-                                    ? "Make AERIS feel like yours."
-                                    : root.settingsCategory + " preferences are a preview; system services are not connected yet."
+                                    ? "Choose the atmosphere of your AERIS desktop."
+                                    : root.settingsCategory === "Lock Screen"
+                                        ? "Create a calm, personal welcome when your device wakes."
+                                        : root.settingsCategory + " preferences are a preview; system services are not connected yet."
                                 color: "#9eacc4"
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
@@ -525,11 +554,108 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                            ColumnLayout {
+                                visible: root.settingsCategory === "Lock Screen"
+                                Layout.fillWidth: true
+                                spacing: 12
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 150
+                                    radius: 16
+                                    clip: true
+                                    gradient: Gradient {
+                                        GradientStop { position: 0; color: "#0a3b91" }
+                                        GradientStop { position: 0.55; color: "#1267d8" }
+                                        GradientStop { position: 1; color: "#061b55" }
+                                    }
+                                    Rectangle {
+                                        width: 220; height: 220; radius: 110
+                                        x: parent.width - 170; y: -90
+                                        opacity: 0.55
+                                        gradient: Gradient {
+                                            GradientStop { position: 0; color: "#a7d8ff" }
+                                            GradientStop { position: 1; color: "#a7d8ff00" }
+                                        }
+                                    }
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 5
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: Qt.formatDate(root.currentTime, "dddd, d MMMM")
+                                            color: "#d7eaff"
+                                            font.pixelSize: 11
+                                        }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: root.selectedLockScreen === "Words"
+                                                ? Qt.formatDateTime(root.currentTime, "hh:mm").replace(":", "  ")
+                                                : Qt.formatDateTime(root.currentTime, "hh:mm")
+                                            color: "#ffffff"
+                                            font.pixelSize: root.selectedLockScreen === "Stacked" ? 37 : 43
+                                            font.weight: Font.Light
+                                            font.letterSpacing: root.selectedLockScreen === "Stacked" ? 4 : -1
+                                        }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: "AERIS  •  LOCK SCREEN PREVIEW"
+                                            color: "#c5dcf8"
+                                            font.pixelSize: 8
+                                            font.letterSpacing: 1.4
+                                        }
+                                    }
+                                }
+                                Text { text: "LAYOUT & TYPOGRAPHY"; color: "#9eacc4"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.2 }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Repeater {
+                                        model: ["Classic", "Stacked", "Words"]
+                                        delegate: Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 66
+                                            radius: 11
+                                            color: root.selectedLockScreen === modelData ? "#315a91" : "#263550"
+                                            border.color: root.selectedLockScreen === modelData ? "#a8d4ff" : "#3bffffff"
+                                            Column {
+                                                anchors.centerIn: parent
+                                                spacing: 4
+                                                Text {
+                                                    anchors.horizontalCenter: parent.horizontalCenter
+                                                    text: modelData === "Words" ? "twelve" : modelData === "Stacked" ? "12\n00" : "12:00"
+                                                    color: "#ffffff"
+                                                    font.pixelSize: modelData === "Stacked" ? 16 : 19
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                }
+                                                Text {
+                                                    anchors.horizontalCenter: parent.horizontalCenter
+                                                    text: modelData
+                                                    color: "#c6d6ec"
+                                                    font.pixelSize: 9
+                                                }
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                onClicked: root.selectedLockScreen = modelData
+                                            }
+                                        }
+                                    }
+                                }
+                                Text {
+                                    text: "This changes the AERIS preview only. Native login-screen integration will be added with the desktop session."
+                                    color: "#7f8da7"
+                                    font.pixelSize: 10
+                                    wrapMode: Text.WordWrap
+                                    Layout.fillWidth: true
+                                }
+                            }
                             Item { Layout.fillHeight: true }
                             Text {
                                 text: root.settingsCategory === "Appearance"
                                     ? "Selected preview: " + root.selectedTheme + ". System-wide appearance integration is not connected yet."
-                                    : "More settings will arrive as system services are implemented."
+                                    : root.settingsCategory === "Lock Screen"
+                                        ? "Selected layout: " + root.selectedLockScreen + ". Native lock-screen integration is not connected yet."
+                                        : "More settings will arrive as system services are implemented."
                                 color: "#7f8da7"
                                 font.pixelSize: 11
                                 wrapMode: Text.WordWrap
@@ -542,32 +668,43 @@ ApplicationWindow {
         }
     }
 
-    // Bottom dock
+    // Floating glass dock, inspired by the macOS Dock.
     Rectangle {
         id: dock
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
+        anchors.bottomMargin: 16
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(540, parent.width - 40)
-        height: 72
-        radius: 22
-        color: "#b51b2942"
-        border.color: "#45ffffff"
+        width: Math.min(610, parent.width - 36)
+        height: 76
+        radius: 23
+        color: "#d91b2230"
+        border.color: "#55ffffff"
+        border.width: 1
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: 1
+            anchors.leftMargin: 1
+            anchors.rightMargin: 1
+            height: 1
+            radius: parent.radius
+            color: "#24ffffff"
+        }
 
         RowLayout {
             anchors.centerIn: parent
-            spacing: 12
+            spacing: 8
 
             Repeater {
                 id: dockItems
                 model: [
-                    { name: "Home", glyph: "H", tint: "#b7ccff" },
-                    { name: "Files", glyph: "F", tint: "#91b9ed" },
-                    { name: "Browser", glyph: "B", tint: "#8ed0d2" },
-                    { name: "Store", glyph: "S", tint: "#c5a5ef" },
-                    { name: "Terminal", glyph: ">_", tint: "#9ca8ff" },
-                    { name: "About", glyph: "?", tint: "#a9c5ff" },
-                    { name: "Settings", glyph: "⚙", tint: "#c1cce0" }
+                    { name: "Home", glyph: "⌂", tint: "#f4f6fb", base: "#596b87" },
+                    { name: "Files", glyph: "▣", tint: "#ffffff", base: "#3979b9" },
+                    { name: "Browser", glyph: "◉", tint: "#ffffff", base: "#4b9eaa" },
+                    { name: "Store", glyph: "A", tint: "#ffffff", base: "#8865b8" },
+                    { name: "Terminal", glyph: ">_", tint: "#ffffff", base: "#343d50" },
+                    { name: "About", glyph: "✦", tint: "#ffffff", base: "#5575a8" },
+                    { name: "Settings", glyph: "⚙", tint: "#f7f8fb", base: "#68758a" }
                 ]
 
                 delegate: Rectangle {
@@ -578,20 +715,40 @@ ApplicationWindow {
                     Accessible.name: "Open " + modelData.name
                     Keys.onReturnPressed: root.openPage(pageName)
                     Keys.onSpacePressed: root.openPage(pageName)
-                    Layout.preferredWidth: 48
-                    Layout.preferredHeight: 48
+                    Layout.preferredWidth: 50
+                    Layout.preferredHeight: 50
                     radius: 14
-                    color: mouse.containsMouse ? "#425575" : "#263550"
-                    border.color: "#25ffffff"
-                    Behavior on color { ColorAnimation { duration: 130 } }
-                    scale: mouse.containsMouse ? 1.08 : 1
-                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    color: "transparent"
+                    scale: mouse.containsMouse ? 1.18 : 1
+                    transformOrigin: Item.Bottom
+                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: 12
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Qt.lighter(modelData.base, 1.32) }
+                            GradientStop { position: 1.0; color: modelData.base }
+                        }
+                        border.color: "#60ffffff"
+                    }
 
                     Text {
                         anchors.centerIn: parent
                         text: modelData.glyph
                         color: modelData.tint
-                        font.pixelSize: 23
+                        font.pixelSize: modelData.name === "Terminal" ? 19 : 25
+                        font.weight: Font.Medium
+                    }
+
+                    Rectangle {
+                        visible: root.activePage === modelData.name
+                        width: 4; height: 4; radius: 2
+                        color: "#e9edf5"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: -5
                     }
 
                     MouseArea {
@@ -603,14 +760,14 @@ ApplicationWindow {
 
                     ToolTip.visible: mouse.containsMouse
                     ToolTip.text: modelData.name
-                    ToolTip.delay: 450
+                    ToolTip.delay: 350
                 }
             }
 
             Rectangle {
                 Layout.preferredWidth: 1
-                Layout.preferredHeight: 34
-                color: "#4bffffff"
+                Layout.preferredHeight: 42
+                color: "#48ffffff"
             }
 
             Rectangle {
@@ -620,11 +777,15 @@ ApplicationWindow {
                 Accessible.name: "Open application launcher"
                 Keys.onReturnPressed: root.toggleLauncher()
                 Keys.onSpacePressed: root.toggleLauncher()
-                Layout.preferredWidth: 48
-                Layout.preferredHeight: 48
-                radius: 14
-                color: "#34496c"
-                Text { anchors.centerIn: parent; text: "⌘"; color: "#e4ecff"; font.pixelSize: 23 }
+                Layout.preferredWidth: 54
+                Layout.preferredHeight: 54
+                radius: 15
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#637da7" }
+                    GradientStop { position: 1.0; color: "#34435f" }
+                }
+                border.color: "#65ffffff"
+                Text { anchors.centerIn: parent; text: "⌘"; color: "#f4f6fb"; font.pixelSize: 25 }
                 ToolTip.visible: launcherMouse.containsMouse
                 ToolTip.text: "App launcher"
                 MouseArea { id: launcherMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggleLauncher() }
@@ -647,8 +808,8 @@ ApplicationWindow {
         width: 300
         height: 260
         radius: 22
-        color: "#f01a2942"
-        border.color: "#50ffffff"
+        color: "#f01b2536"
+        border.color: "#65ffffff"
         z: 20
 
         ColumnLayout {
